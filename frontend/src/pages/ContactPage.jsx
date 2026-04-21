@@ -1,0 +1,108 @@
+import { useState } from 'react';
+import PublicLayout from '../components/PublicLayout';
+
+const Field = ({ label, error, children }) => (
+  <div>
+    <label className="label-light">{label}</label>
+    {children}
+    {error && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{error}</p>}
+  </div>
+);
+
+export default function ContactPage() {
+  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
+  const [submitted, setSubmitted] = useState(false);
+  const [errors, setErrors] = useState({});
+
+  const validate = () => {
+    const e = {};
+    if (!form.name.trim()) e.name = 'Name is required';
+    if (!form.email.trim() || !/\S+@\S+\.\S+/.test(form.email)) e.email = 'Valid email is required';
+    if (!form.subject.trim()) e.subject = 'Subject is required';
+    if (form.message.length < 20) e.message = 'Message must be at least 20 characters';
+    return e;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const errs = validate();
+    if (Object.keys(errs).length) { setErrors(errs); return; }
+    setErrors({});
+    setSubmitted(true);
+  };
+
+  return (
+    <PublicLayout>
+      <section className="brand-hero relative pt-40 pb-20 overflow-hidden">
+        <div className="dot-bg absolute inset-0 opacity-50" />
+        <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
+          {/* <div className="section-tag">Contact</div> */}
+          <h1 className="font-display font-black mb-6 gradient-text" style={{ fontSize: 'clamp(2rem,4.5vw,3.5rem)' }}>Get In Touch</h1>
+          <p className="text-lg max-w-2xl mx-auto" style={{ color: '#475569' }}>Whether you're interested in collaboration, consulting, or learning more about our work — we'd love to hear from you.</p>
+        </div>
+      </section>
+
+      <section className="public-section py-20">
+        <div className="max-w-6xl mx-auto px-6 grid lg:grid-cols-5 gap-12">
+          <div className="lg:col-span-2 space-y-5">
+            <div>
+              {/* <div className="section-tag">Reach Us</div> */}
+              <h2 className="font-display font-bold text-2xl mb-3" style={{ color: '#0c4a6e' }}>Contact Information</h2>
+              <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>Our team typically responds within 2 business days.</p>
+            </div>
+            {[
+              { label: 'General Inquiries', value: 'info@corece.org', color: '#4194cb', bg: '#dce8f5' },
+              { label: 'Research Partnerships', value: 'research@corece.org', color: '#2b9348', bg: '#ddf0e8' },
+              { label: 'Press & Media', value: 'press@corece.org', color: '#4194cb', bg: '#e7f4fb' },
+            ].map(c => (
+              <div key={c.label} className="card-flat p-4 flex items-start gap-3" style={{ borderColor: c.color + '25' }}>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0" style={{ background: c.bg, color: c.color }}>✉</div>
+                <div>
+                  <div className="text-xs font-mono font-bold tracking-widest mb-0.5" style={{ color: '#94a3b8', letterSpacing: '0.12em' }}>{c.label.toUpperCase()}</div>
+                  <div className="text-sm font-medium" style={{ color: '#0f172a' }}>{c.value}</div>
+                </div>
+              </div>
+            ))}
+            <div className="card-flat p-5" style={{ background: '#ddf0e8', borderColor: '#bbf7d0' }}>
+              <h4 className="font-semibold mb-2" style={{ color: '#2b9348' }}>Research Collaboration</h4>
+              <p className="text-sm" style={{ color: '#475569' }}>Include your institution, project scope, and timeline in your message for faster routing.</p>
+            </div>
+          </div>
+
+          <div className="lg:col-span-3">
+            {submitted ? (
+              <div className="card-flat p-12 text-center h-full flex flex-col items-center justify-center" style={{ minHeight: '400px', background: '#ddf0e8', borderColor: '#bbf7d0' }}>
+                <div className="w-16 h-16 rounded-full flex items-center justify-center mb-5 text-2xl" style={{ background: '#c8e6d6', color: '#2b9348' }}>✓</div>
+                <h3 className="font-display font-bold text-2xl mb-3" style={{ color: '#2b9348' }}>Message Sent!</h3>
+                <p className="mb-6" style={{ color: '#475569' }}>Thank you, <strong>{form.name}</strong>. We'll be in touch shortly.</p>
+                <button onClick={() => { setSubmitted(false); setForm({ name:'',email:'',subject:'',message:'' }); }} className="btn-outline text-sm">Send Another</button>
+              </div>
+            ) : (
+              <div className="card-flat p-8">
+                <h3 className="font-display font-semibold text-xl mb-6" style={{ color: '#0c4a6e' }}>Send a Message</h3>
+                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  <div className="grid sm:grid-cols-2 gap-5">
+                    <Field label="Full Name" error={errors.name}>
+                      <input className="input-light" placeholder="Dr. Jane Smith" value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
+                    </Field>
+                    <Field label="Email Address" error={errors.email}>
+                      <input type="email" className="input-light" placeholder="jane@institution.edu" value={form.email} onChange={e => setForm({...form, email: e.target.value})} />
+                    </Field>
+                  </div>
+                  <Field label="Subject" error={errors.subject}>
+                    <input className="input-light" placeholder="Research collaboration inquiry" value={form.subject} onChange={e => setForm({...form, subject: e.target.value})} />
+                  </Field>
+                  <Field label="Message" error={errors.message}>
+                    <textarea className="textarea-light" placeholder="Describe your project or inquiry in detail..." rows={7} value={form.message} onChange={e => setForm({...form, message: e.target.value})} />
+                    <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>{form.message.length} characters</p>
+                  </Field>
+                  <button type="submit" className="btn-primary w-full justify-center">Send Message →</button>
+                </form>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+    </PublicLayout>
+  );
+}
