@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
-import logoImg from '../assets/lap.png';
+import logoImg from '../assets/logo.PNG';
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -154,11 +154,10 @@ export default function LoginPage() {
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg p-1.5" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
+          <div className="flex items-center justify-center mb-2">
+            <div className="w-40 h-20 rounded-2xl flex items-center justify-center shadow-lg p-2" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
               <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-contain" />
             </div>
-            <span className="font-display font-bold text-2xl" style={{ color: '#14532d', letterSpacing: '0.12em' }}>CoReCe</span>
           </div>
           <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>ADMIN DASHBOARD</p>
         </div>

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logoImg from '../assets/lap.png';
+import logoImg from '../assets/logo.PNG';
 
 const navLinks = [
   { label: 'Home', to: '/' },
@@ -40,15 +40,11 @@ export default function Navbar() {
         backdropFilter: 'blur(18px)',
         boxShadow: scrolled ? '0 12px 36px rgba(15,23,42,0.10)' : 'none',
       }}>
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between h-16">
+      <div className="max-w-7xl mx-auto px-5 sm:px-6 flex items-center justify-between h-20">
         {/* Logo */}
-        <Link to="/" className="flex items-center gap-3 group">
+        <Link to="/" className="flex items-center overflow-hidden w-56 h-20 sm:w-64 md:w-72">
           {/* Logo image */}
-          <img src={logoImg} alt="CoReCe Logo" className="w-10 h-10 object-contain transition-all duration-300 group-hover:shadow-lg" />
-          <div>
-            <span className="font-semibold text-base" style={{ color: '#14532d', letterSpacing: '0.05em' }}>CoReCe</span>
-            <div className="text-xs leading-none hidden sm:block" style={{ color: '#2b9348' }}>Research Center</div>
-          </div>
+          <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-cover" style={{ objectPosition: 'center 47%' }} />
         </Link>
 
         {/* Desktop nav */}

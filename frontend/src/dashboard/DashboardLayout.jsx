@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import logoImg from '../assets/lap.png';
+import logoImg from '../assets/logo.PNG';
 
 const NAV = [
   { label: 'Overview', to: '/dashboard', exact: true, icon: 'home' },
@@ -92,11 +92,8 @@ export default function DashboardLayout({ children }) {
       {sidebarOpen && <div className="fixed inset-0 z-30 md:hidden" style={{ background: 'rgba(15,23,42,0.4)' }} onClick={() => setSidebarOpen(false)} />}
 
       <aside className={`fixed top-0 left-0 h-full z-40 flex-col ${sidebarOpen ? 'flex' : 'hidden'} md:flex`} style={{ width: '240px', background: '#ffffff', borderRight: '1px solid rgba(43,147,72,0.16)', boxShadow: '8px 0 32px rgba(23,101,52,0.08)' }}>
-        <div className="flex items-center gap-2.5 px-5 h-16" style={{ borderBottom: '1px solid rgba(43,147,72,0.14)' }}>
-          <img src={logoImg} alt="CoReCe Logo" className="w-8 h-8 object-contain flex-shrink-0" />
-          <div>
-            <div className="font-semibold text-base" style={{ color: '#14532d', letterSpacing: '0.05em' }}>CoReCe</div>
-          </div>
+        <div className="flex items-center px-5 h-16" style={{ borderBottom: '1px solid rgba(43,147,72,0.14)' }}>
+          <img src={logoImg} alt="CoReCe Logo" className="w-48 h-12 object-cover object-center flex-shrink-0" />
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">

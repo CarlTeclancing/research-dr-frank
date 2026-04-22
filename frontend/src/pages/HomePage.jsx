@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
-import heroLabImage from '../assets/labbg.png';
+import heroLabImage from '../assets/im1.png';
 
 const DOMAINS = [
   { title: 'Fundamental Continuum Science', desc: 'Exploring the mathematical foundations that govern continuous systems across all scales of reality.', color: '#2b9348', bg: '#e7f6ec', icon: '⬡' },

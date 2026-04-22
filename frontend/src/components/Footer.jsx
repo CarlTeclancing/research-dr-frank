@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import logoImg from '../assets/lap.png';
+import logoImg from '../assets/logo.PNG';
 
 const footerLinks = [
   ['/', 'Home'],
@@ -23,9 +23,8 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
           <div>
-            <div className="flex items-center gap-3 mb-3">
-              <img src={logoImg} alt="CoReCe Logo" className="w-10 h-10 object-contain flex-shrink-0" />
-              <span className="font-semibold text-base" style={{ color: '#14532d', letterSpacing: '0.05em' }}>CoReCe</span>
+            <div className="flex items-center mb-3">
+              <img src={logoImg} alt="CoReCe Logo" className="w-56 h-20 object-cover object-center flex-shrink-0" />
             </div>
             <p className="text-sm leading-relaxed" style={{ color: '#334155' }}>
               Continuum Research Center - Advancing the frontiers of science through rigorous inquiry and innovation.
