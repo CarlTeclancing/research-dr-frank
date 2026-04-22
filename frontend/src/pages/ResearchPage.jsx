@@ -4,9 +4,9 @@ import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
 
 const AREAS = [
-  { title: 'Fundamental Continuum Science', color: '#2b9348', bg: '#dcfce7', desc: 'At the heart of CoReCe lies the investigation of continuous physical systems at their most fundamental level. Our researchers explore field theories, fluid dynamics, solid mechanics, and thermodynamics.', topics: ['Continuum Field Theory', 'Non-linear Elasticity', 'Thermodynamic Continua', 'Relativistic Fluid Dynamics', 'Quantum-Classical Interface'] },
-  { title: 'Continuum Engineering', color: '#2b9348', bg: '#ddf0e8', desc: 'Our engineering division applies continuum principles to solve real-world challenges in materials science, structural analysis, biomechanics, and aerospace.', topics: ['Smart Materials Design', 'Bio-inspired Structures', 'Fluid-Structure Interaction', 'Multi-scale Mechanics', 'Topology Optimization'] },
-  { title: 'Computational Methods', color: '#2b9348', bg: '#e7f6ec', desc: 'From high-order finite element methods to machine-learning accelerated simulation, we push the boundary of what can be computed.', topics: ['High-Order FEM', 'Meshfree Methods', 'ML-Enhanced Simulation', 'Adaptive Algorithms', 'Uncertainty Quantification'] },
+  { title: 'Fundamental Continuum Science', head: 'Dr. Mbieda Petmegni Duplex', color: '#2b9348', bg: '#dcfce7', desc: 'At the heart of CoReCe lies the investigation of continuous physical systems at their most fundamental level. Our researchers explore field theories, fluid dynamics, solid mechanics, and thermodynamics.', topics: ['Continuum Field Theory', 'Non-linear Elasticity', 'Thermodynamic Continua', 'Relativistic Fluid Dynamics', 'Quantum-Classical Interface'] },
+  { title: 'Continuum Engineering', head: 'Dr. Deussom Eric', color: '#2b9348', bg: '#ddf0e8', desc: 'Our engineering division applies continuum principles to solve real-world challenges in materials science, structural analysis, biomechanics, and aerospace.', topics: ['Smart Materials Design', 'Bio-inspired Structures', 'Fluid-Structure Interaction', 'Multi-scale Mechanics', 'Topology Optimization'] },
+  { title: 'Computational Continuum Methods', head: 'Dr. Djomo Thierry', color: '#2b9348', bg: '#e7f6ec', desc: 'From high-order finite element methods to machine-learning accelerated simulation, we push the boundary of what can be computed.', topics: ['High-Order FEM', 'Meshfree Methods', 'ML-Enhanced Simulation', 'Adaptive Algorithms', 'Uncertainty Quantification'] },
 ];
 
 const METHODOLOGIES = [
@@ -66,7 +66,18 @@ export default function ResearchPage() {
                   <div className="inline-block text-xs font-mono tracking-widest mb-3 px-3 py-1 rounded-full" style={{ color: area.color, background: area.bg, border: `1px solid ${area.color}30` }}>
                     DOMAIN {String(idx + 1).padStart(2, '0')}
                   </div>
-                  <h2 className="font-display font-bold text-2xl md:text-3xl mb-4" style={{ color: area.color }}>{area.title}</h2>
+                  <h2 className="font-display font-bold text-2xl md:text-3xl mb-5" style={{ color: area.color }}>{area.title}</h2>
+                  <div
+                    className="mb-5 rounded-xl px-4 py-3"
+                    style={{ background: area.bg, border: `2px solid ${area.color}45`, boxShadow: '0 12px 28px rgba(43,147,72,0.10)' }}
+                  >
+                    <div className="text-xs font-mono font-bold tracking-widest uppercase mb-1" style={{ color: area.color, letterSpacing: '0.16em' }}>
+                      Domain Head
+                    </div>
+                    <div className="font-display text-lg md:text-xl font-bold leading-snug" style={{ color: '#14532d' }}>
+                      {area.head}
+                    </div>
+                  </div>
                   <p className="leading-relaxed" style={{ color: '#475569' }}>{area.desc}</p>
                 </div>
                 <div className="md:col-span-2">

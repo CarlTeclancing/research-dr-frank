@@ -9,6 +9,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Expert guidance for complex scientific challenges.',
+    coordinator: 'Dr. Mbieda Petmegni Duplex',
     desc: 'Our senior researchers provide in-depth consulting for projects in continuum mechanics, fluid dynamics, materials science, and related fields.',
     features: ['Project scoping & planning', 'Theoretical framework development', 'Experimental design support', 'Results interpretation', 'Technical report writing'],
     process: [
@@ -26,6 +27,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Transform raw data into scientific insight.',
+    coordinator: 'Dr. Djomo Thierry',
     desc: 'From large-scale simulations to statistical analysis, our computational team leverages cutting-edge methods to extract maximum insight from your data.',
     features: ['High-fidelity numerical simulation', 'Statistical data analysis', 'Uncertainty quantification', 'Visualization & reporting', 'Model validation'],
     process: [
@@ -43,6 +45,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Build expertise in continuum science.',
+    coordinator: 'Dr. Deussom Eric',
     desc: 'Specialized training programs for research teams, engineers, and graduate students combining theoretical foundations with hands-on practice.',
     features: ['Continuum mechanics fundamentals', 'Advanced FEM workshops', 'Computational methods courses', 'On-site & remote delivery', 'Customized curricula'],
     process: [
@@ -60,6 +63,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Partner with world-class researchers.',
+    coordinator: 'Dr. Mbieda Petmegni Duplex',
     desc: 'Formal research partnerships with academic institutions, government laboratories, and industry R&D teams.',
     features: ['Joint research program design', 'Co-authorship & publications', 'Shared infrastructure access', 'IP framework agreements', 'Long-term research roadmaps'],
     process: [
@@ -77,6 +81,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Custom scientific software solutions.',
+    coordinator: 'Dr. Djomo Thierry',
     desc: 'Development of bespoke computational tools, simulation frameworks, and data processing pipelines for research and industrial applications.',
     features: ['Custom solver development', 'Pre/post-processing tools', 'API & pipeline integration', 'Documentation & training', 'Ongoing support'],
     process: [
@@ -94,6 +99,7 @@ const SERVICES = [
     color: '#2b9348',
     bg: '#dcfce7',
     short: 'Independent scientific review.',
+    coordinator: 'Dr. Deussom Eric',
     desc: 'Independent expert review of research proposals, technical documents, simulation models, and experimental methodologies.',
     features: ['Proposal peer review', 'Technical document review', 'Simulation model validation', 'Methodology assessment', 'Regulatory compliance review'],
     process: [
@@ -162,6 +168,18 @@ export default function ServicesPage() {
                   <p className="text-sm leading-relaxed mb-5" style={{ color: '#64748b' }}>
                     {service.desc}
                   </p>
+
+                  <div
+                    className="mb-5 rounded-xl px-4 py-3"
+                    style={{ background: service.bg, border: `2px solid ${service.color}45`, boxShadow: '0 12px 28px rgba(43,147,72,0.10)' }}
+                  >
+                    <div className="text-xs font-mono font-bold tracking-widest uppercase mb-1" style={{ color: service.color, letterSpacing: '0.16em' }}>
+                      Service Coordinator
+                    </div>
+                    <div className="font-display text-lg md:text-xl font-bold leading-snug" style={{ color: '#14532d' }}>
+                      {service.coordinator}
+                    </div>
+                  </div>
 
                   {/* Features - as badges */}
                   <div className="flex flex-wrap gap-2 mb-6">
