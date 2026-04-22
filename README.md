@@ -258,8 +258,8 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 
 | Token | Hex | Usage |
 |---|---|---|
-| Sky Blue | #38bdf8 | Buttons, links, active states, borders |
-| Lemon Green | #22c55e | Hover effects, highlights, tags |
+| Lemon Green | #2B9348 | Buttons, links, active states, borders, highlights |
+| Light Lemon Green | #45B85F | Hover effects, gradients, tags |
 | Dark 900 | #020817 | Page background |
 | Dark 800 | #040f24 | Card backgrounds |
 | Dark 700 | #071a38 | Elevated surfaces |

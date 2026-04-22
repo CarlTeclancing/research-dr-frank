@@ -32,7 +32,7 @@ export default function ResearchersListPage() {
         <div className="max-w-6xl mx-auto px-6">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#4194cb', animation: 'spin 1s linear infinite' }} />
+              <div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#2b9348', animation: 'spin 1s linear infinite' }} />
             </div>
           ) : error ? (
             <div className="text-center py-12" style={{ color: '#991b1b' }}>
@@ -53,32 +53,34 @@ export default function ResearchersListPage() {
                 >
                   {/* Profile Image */}
                   {researcher.image ? (
-                    <img
-                      src={researcher.image}
-                      alt={researcher.name}
-                      className="w-full h-48 object-cover rounded-lg mb-4 group-hover:scale-105 transition-transform"
-                    />
+                    <div className="mx-auto mb-5 w-32 h-32 sm:w-36 sm:h-36 rounded-full p-1 transition-transform group-hover:scale-105" style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}>
+                      <img
+                        src={researcher.image}
+                        alt={researcher.name}
+                        className="w-full h-full object-cover rounded-full border-4 border-white"
+                      />
+                    </div>
                   ) : (
-                    <div className="w-full h-48 rounded-lg mb-4 flex items-center justify-center" style={{ background: '#f0f7fc' }}>
-                      <span className="text-5xl font-bold" style={{ color: '#d0e1f5' }}>
+                    <div className="mx-auto mb-5 w-32 h-32 sm:w-36 sm:h-36 rounded-full flex items-center justify-center" style={{ background: '#f0fdf4', border: '4px solid white', boxShadow: '0 0 0 1px #dcfce7' }}>
+                      <span className="text-5xl font-bold" style={{ color: '#2b9348' }}>
                         {researcher.name[0]}
                       </span>
                     </div>
                   )}
 
-                  <h3 className="font-display font-bold text-xl mb-1 group-hover:text-blue-600 transition-colors" style={{ color: '#0c4a6e' }}>
+                  <h3 className="font-display font-bold text-xl mb-1 group-hover:text-green-700 transition-colors text-center" style={{ color: '#0f172a' }}>
                     {researcher.name}
                   </h3>
-                  <p className="font-semibold mb-2" style={{ color: '#4194cb' }}>{researcher.title}</p>
+                  <p className="font-semibold mb-2 text-center" style={{ color: '#2b9348' }}>{researcher.title}</p>
                   {researcher.specialization && (
-                    <p className="text-sm mb-3" style={{ color: '#94a3b8' }}>{researcher.specialization}</p>
+                    <p className="text-sm mb-3 text-center" style={{ color: '#94a3b8' }}>{researcher.specialization}</p>
                   )}
                   <p className="text-sm flex-1 line-clamp-3" style={{ color: '#64748b' }}>
                     {researcher.about || 'No description available'}
                   </p>
 
                   <div className="mt-4 pt-4 border-t" style={{ borderColor: '#e2e8f0' }}>
-                    <div className="text-xs font-mono" style={{ color: '#4194cb' }}>View Profile</div>
+                    <div className="text-xs font-mono" style={{ color: '#2b9348' }}>View Profile</div>
                   </div>
                 </Link>
               ))}
@@ -123,13 +125,13 @@ export default function ResearchersListPage() {
           }
         }
         .gradient-text {
-          background: linear-gradient(135deg, #2b9348 0%, #4194cb 100%);
+          background: linear-gradient(135deg, #2b9348 0%, #2b9348 100%);
           -webkit-background-clip: text;
           -webkit-text-fill-color: transparent;
           background-clip: text;
         }
         .dot-bg {
-          background-image: radial-gradient(circle, #4194cb 1px, transparent 1px);
+          background-image: radial-gradient(circle, #2b9348 1px, transparent 1px);
           background-size: 30px 30px;
         }
         .card-flat {

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PublicLayout from '../components/PublicLayout';
+import api from '../utils/api';
 
 const Field = ({ label, error, children }) => (
   <div>
@@ -13,6 +14,8 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
   const [submitted, setSubmitted] = useState(false);
   const [errors, setErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
   const validate = () => {
     const e = {};
@@ -23,12 +26,22 @@ export default function ContactPage() {
     return e;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = validate();
     if (Object.keys(errs).length) { setErrors(errs); return; }
     setErrors({});
-    setSubmitted(true);
+    setSubmitError('');
+    setSubmitting(true);
+
+    try {
+      await api.post('/contact', form);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(err.response?.data?.message || 'Failed to send message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -47,13 +60,13 @@ export default function ContactPage() {
           <div className="lg:col-span-2 space-y-5">
             <div>
               {/* <div className="section-tag">Reach Us</div> */}
-              <h2 className="font-display font-bold text-2xl mb-3" style={{ color: '#0c4a6e' }}>Contact Information</h2>
+              <h2 className="font-display font-bold text-2xl mb-3" style={{ color: '#0f172a' }}>Contact Information</h2>
               <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>Our team typically responds within 2 business days.</p>
             </div>
             {[
-              { label: 'General Inquiries', value: 'info@corece.org', color: '#4194cb', bg: '#dce8f5' },
+              { label: 'General Inquiries', value: 'info@corece.org', color: '#2b9348', bg: '#dcfce7' },
               { label: 'Research Partnerships', value: 'research@corece.org', color: '#2b9348', bg: '#ddf0e8' },
-              { label: 'Press & Media', value: 'press@corece.org', color: '#4194cb', bg: '#e7f4fb' },
+              { label: 'Press & Media', value: 'press@corece.org', color: '#2b9348', bg: '#e7f6ec' },
             ].map(c => (
               <div key={c.label} className="card-flat p-4 flex items-start gap-3" style={{ borderColor: c.color + '25' }}>
                 <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0" style={{ background: c.bg, color: c.color }}>✉</div>
@@ -79,8 +92,13 @@ export default function ContactPage() {
               </div>
             ) : (
               <div className="card-flat p-8">
-                <h3 className="font-display font-semibold text-xl mb-6" style={{ color: '#0c4a6e' }}>Send a Message</h3>
+                <h3 className="font-display font-semibold text-xl mb-6" style={{ color: '#0f172a' }}>Send a Message</h3>
                 <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  {submitError && (
+                    <div className="p-3 rounded-lg text-sm" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626' }}>
+                      {submitError}
+                    </div>
+                  )}
                   <div className="grid sm:grid-cols-2 gap-5">
                     <Field label="Full Name" error={errors.name}>
                       <input className="input-light" placeholder="Dr. Jane Smith" value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
@@ -96,7 +114,7 @@ export default function ContactPage() {
                     <textarea className="textarea-light" placeholder="Describe your project or inquiry in detail..." rows={7} value={form.message} onChange={e => setForm({...form, message: e.target.value})} />
                     <p className="text-xs mt-1" style={{ color: '#94a3b8' }}>{form.message.length} characters</p>
                   </Field>
-                  <button type="submit" className="btn-primary w-full justify-center">Send Message →</button>
+                  <button type="submit" disabled={submitting} className="btn-primary w-full justify-center" style={{ opacity: submitting ? 0.7 : 1 }}>{submitting ? 'Sending...' : 'Send Message ->'}</button>
                 </form>
               </div>
             )}

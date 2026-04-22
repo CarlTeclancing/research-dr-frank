@@ -233,18 +233,18 @@ export default function ResearcherManagementPage() {
   };
 
   if (loading) {
-    return <div className="flex items-center justify-center py-12"><div className="text-center"><div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#4194cb', animation: 'spin 1s linear infinite' }} /></div></div>;
+    return <div className="flex items-center justify-center py-12"><div className="text-center"><div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#2b9348', animation: 'spin 1s linear infinite' }} /></div></div>;
   }
 
   return (
     <DashboardLayout>
       <div>
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
-        <h1 className="font-display font-bold text-3xl" style={{ color: '#0c4a6e' }}>Researchers</h1>
+        <h1 className="font-display font-bold text-3xl" style={{ color: '#0f172a' }}>Researchers</h1>
         <button
           onClick={() => { resetForm(); setShowForm(!showForm); }}
           className="w-full sm:w-auto px-4 py-2 rounded-lg text-white font-semibold transition-all"
-          style={{ background: showForm ? '#ef4444' : '#4194cb' }}
+          style={{ background: showForm ? '#ef4444' : '#2b9348' }}
         >
           {showForm ? 'Cancel' : '+ New Researcher'}
         </button>
@@ -254,7 +254,7 @@ export default function ResearcherManagementPage() {
       {success && <div className="mb-4 p-4 rounded-lg" style={{ background: '#e7f6ec', color: '#2b9348', borderLeft: '4px solid #2b9348' }}>{success}</div>}
 
       {showForm && (
-        <div className="mb-6 p-6 rounded-lg" style={{ background: '#f8fafc', borderLeft: '4px solid #4194cb' }}>
+        <div className="mb-6 p-6 rounded-lg" style={{ background: '#f8fafc', borderLeft: '4px solid #2b9348' }}>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid md:grid-cols-2 gap-4">
               <input
@@ -308,7 +308,7 @@ export default function ResearcherManagementPage() {
                 className="w-full px-3 py-2 border rounded-lg"
                 style={{ borderColor: '#e2e8f0' }}
               />
-              {formData.image && <img src={formData.image} alt="Preview" className="mt-2 w-20 h-20 rounded-lg object-cover" />}
+              {formData.image && <img src={formData.image} alt="Preview" className="mt-3 w-24 h-24 rounded-full object-cover border-4 border-white shadow" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
             </div>
 
             <div>
@@ -406,7 +406,7 @@ export default function ResearcherManagementPage() {
               <button
                 type="submit"
                 className="flex-1 px-4 py-2 rounded-lg text-white font-semibold"
-                style={{ background: 'linear-gradient(135deg, #2b9348, #4194cb)' }}
+                style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}
               >
                 {editingId ? 'Update Researcher' : 'Add Researcher'}
               </button>
@@ -434,10 +434,10 @@ export default function ResearcherManagementPage() {
               <div className="flex items-start justify-between gap-4 mb-3">
                 <div className="flex-1">
                   <h3 className="font-semibold text-lg">{researcher.name}</h3>
-                  <p style={{ color: '#4194cb' }}>{researcher.title}</p>
+                  <p style={{ color: '#2b9348' }}>{researcher.title}</p>
                   {researcher.specialization && <p className="text-sm" style={{ color: '#94a3b8' }}>{researcher.specialization}</p>}
                 </div>
-                {researcher.image && <img src={researcher.image} alt={researcher.name} className="w-16 h-16 rounded-lg object-cover" />}
+                {researcher.image && <img src={researcher.image} alt={researcher.name} className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
               </div>
               <div className="flex gap-2 flex-wrap">
                 <button

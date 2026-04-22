@@ -3,11 +3,11 @@ import PublicLayout from '../components/PublicLayout';
 import { loadTeam } from '../data/teamData';
 
 const VALUES = [
-  { title: 'Scientific Rigor', desc: 'We uphold the highest standards of research integrity, reproducibility, and methodological precision.', color: '#4194cb', bg: '#dce8f5' },
+  { title: 'Scientific Rigor', desc: 'We uphold the highest standards of research integrity, reproducibility, and methodological precision.', color: '#2b9348', bg: '#dcfce7' },
   { title: 'Intellectual Courage', desc: 'We pursue unconventional ideas and challenge established paradigms when evidence demands it.', color: '#2b9348', bg: '#ddf0e8' },
-  { title: 'Collaborative Spirit', desc: 'Breakthrough discoveries emerge from diverse minds working toward shared goals.', color: '#4194cb', bg: '#e7f4fb' },
+  { title: 'Collaborative Spirit', desc: 'Breakthrough discoveries emerge from diverse minds working toward shared goals.', color: '#2b9348', bg: '#e7f6ec' },
   { title: 'Open Knowledge', desc: 'We are committed to open science, sharing our findings freely with the global community.', color: '#2b9348', bg: '#e7f6ec' },
-  { title: 'Ethical Research', desc: 'We conduct all research with deep consideration for societal and environmental implications.', color: '#4194cb', bg: '#dce8f5' },
+  { title: 'Ethical Research', desc: 'We conduct all research with deep consideration for societal and environmental implications.', color: '#2b9348', bg: '#dcfce7' },
 ];
 
 export default function AboutPage() {
@@ -40,7 +40,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-8">
           <div className="card-flat p-10" style={{ borderColor: '#bae6fd' }}>
             {/* <div className="section-tag">Vision</div> */}
-            <h2 className="font-display font-bold text-2xl mb-5" style={{ color: '#4194cb' }}>Our Vision</h2>
+            <h2 className="font-display font-bold text-2xl mb-5" style={{ color: '#2b9348' }}>Our Vision</h2>
             <p className="leading-relaxed text-lg" style={{ color: '#475569' }}>To be the world's foremost center for continuum research, unlocking the hidden architecture of reality through rigorous scientific inquiry and transformative innovation.</p>
           </div>
           <div className="card-flat p-10" style={{ borderColor: '#bbf7d0' }}>
@@ -54,7 +54,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-14">
             {/* <div className="section-tag">What Drives Us</div> */}
-            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0c4a6e' }}>Core Values</h2>
+            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Core Values</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {VALUES.map(v => (
@@ -72,7 +72,7 @@ export default function AboutPage() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-14">
             {/* <div className="section-tag">Leadership</div> */}
-            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0c4a6e' }}>Research Leadership</h2>
+            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Research Leadership</h2>
           </div>
           {team.length === 0 ? (
             <div className="flex items-center justify-center py-12">
@@ -122,7 +122,7 @@ export default function AboutPage() {
                       onClick={() => setCarouselIndex(i)}
                       className="w-2 h-2 rounded-full transition-all"
                       style={{
-                        background: carouselIndex === i ? '#4194cb' : '#cbd5e1',
+                        background: carouselIndex === i ? '#2b9348' : '#cbd5e1',
                         width: carouselIndex === i ? '24px' : '8px'
                       }}
                       aria-label={`Go to slide ${i + 1}`}

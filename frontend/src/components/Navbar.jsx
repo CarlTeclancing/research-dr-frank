@@ -35,8 +35,8 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
       style={{
-        background: scrolled ? 'rgba(229,231,235,0.97)' : 'rgba(243,244,246,0.92)',
-        borderBottom: '1px solid rgba(100,116,139,0.24)',
+        background: scrolled ? 'rgba(209,213,219,0.98)' : 'rgba(229,231,235,0.95)',
+        borderBottom: '1px solid rgba(71,85,105,0.28)',
         backdropFilter: 'blur(18px)',
         boxShadow: scrolled ? '0 12px 36px rgba(15,23,42,0.10)' : 'none',
       }}>
@@ -46,8 +46,8 @@ export default function Navbar() {
           {/* Logo image */}
           <img src={logoImg} alt="CoReCe Logo" className="w-10 h-10 object-contain transition-all duration-300 group-hover:shadow-lg" />
           <div>
-            <span className="font-semibold text-base" style={{ color: '#0c4a6e', letterSpacing: '0.05em' }}>CoReCe</span>
-            <div className="text-xs leading-none hidden sm:block" style={{ color: '#4194cb' }}>Research Center</div>
+            <span className="font-semibold text-base" style={{ color: '#14532d', letterSpacing: '0.05em' }}>CoReCe</span>
+            <div className="text-xs leading-none hidden sm:block" style={{ color: '#2b9348' }}>Research Center</div>
           </div>
         </Link>
 
@@ -85,7 +85,7 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       <div className="md:hidden overflow-hidden transition-all duration-300"
-        style={{ maxHeight: menuOpen ? '360px' : '0', background: '#e5e7eb', borderTop: menuOpen ? '1px solid rgba(100,116,139,0.24)' : 'none' }}>
+        style={{ maxHeight: menuOpen ? '360px' : '0', background: '#d1d5db', borderTop: menuOpen ? '1px solid rgba(71,85,105,0.28)' : 'none' }}>
         <nav className="px-6 py-4 flex flex-col gap-1">
           {navLinks.map(link => (
             <Link key={link.to} to={link.to} onClick={handleNavLinkClick} className="py-2.5 px-3 rounded-lg text-sm font-medium transition-colors"

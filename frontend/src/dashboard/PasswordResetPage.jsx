@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../utils/api';
+import logoImg from '../assets/lap.png';
 
 export default function PasswordResetPage() {
   const { code } = useParams();
@@ -48,31 +49,27 @@ export default function PasswordResetPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(135deg, #f0f7fc 0%, #dce8f5 50%, #ecf3f9 100%)' }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: '#ffffff' }}>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #66b5de, transparent)' }} />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #45b85f, transparent)' }} />
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #2b9348, #4194cb)' }}>
-              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="12" stroke="white" strokeWidth="2" strokeDasharray="4 2"/>
-                <circle cx="16" cy="16" r="6" stroke="white" strokeWidth="2"/>
-                <circle cx="16" cy="16" r="2.5" fill="white"/>
-              </svg>
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg p-1.5" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
+              <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-contain" />
             </div>
-            <span className="font-display font-bold text-2xl" style={{ color: '#0c4a6e', letterSpacing: '0.12em' }}>CoReCe</span>
+            <span className="font-display font-bold text-2xl" style={{ color: '#14532d', letterSpacing: '0.12em' }}>CoReCe</span>
           </div>
           <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>RESET PASSWORD</p>
         </div>
 
-        <div className="rounded-2xl shadow-2xl overflow-hidden p-8" style={{ background: 'white', border: '1px solid rgba(65,148,203,0.15)' }}>
+        <div className="rounded-2xl shadow-2xl overflow-hidden p-8" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.15)' }}>
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <h1 className="font-display text-2xl font-bold mb-2" style={{ color: '#0c4a6e' }}>Create a New Password</h1>
+              <h1 className="font-display text-2xl font-bold mb-2" style={{ color: '#0f172a' }}>Create a New Password</h1>
               <p className="text-sm" style={{ color: '#64748b' }}>Enter your reset code and choose a strong password.</p>
             </div>
 
@@ -124,7 +121,7 @@ export default function PasswordResetPage() {
               disabled={loading}
               className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all"
               style={{
-                background: loading ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #4194cb)',
+                background: loading ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #2b9348)',
                 color: 'white',
                 boxShadow: loading ? 'none' : '0 4px 15px rgba(43,147,72,0.25)',
                 cursor: loading ? 'not-allowed' : 'pointer',
@@ -138,7 +135,7 @@ export default function PasswordResetPage() {
             </button>
 
             <p className="text-center text-xs pt-1" style={{ color: '#94a3b8' }}>
-              <Link to="/dashboard/login" style={{ color: '#4194cb', fontWeight: 600 }}>
+              <Link to="/dashboard/login" style={{ color: '#2b9348', fontWeight: 600 }}>
                 Back to sign in
               </Link>
             </p>

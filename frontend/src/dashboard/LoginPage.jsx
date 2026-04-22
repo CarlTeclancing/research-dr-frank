@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../utils/api';
+import logoImg from '../assets/lap.png';
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
@@ -143,42 +144,38 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: 'linear-gradient(135deg, #f0f7fc 0%, #dce8f5 50%, #ecf3f9 100%)' }}>
+    <div className="min-h-screen flex items-center justify-center px-4" style={{ background: '#ffffff' }}>
       {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #66b5de, transparent)' }} />
-        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-20" style={{ background: 'radial-gradient(circle, #45b85f, transparent)' }} />
+        <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
+        <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
       </div>
 
       <div className="relative w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg" style={{ background: 'linear-gradient(135deg, #66b5de, #45b85f)' }}>
-              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
-                <circle cx="16" cy="16" r="12" stroke="white" strokeWidth="2" strokeDasharray="4 2"/>
-                <circle cx="16" cy="16" r="6" stroke="white" strokeWidth="2"/>
-                <circle cx="16" cy="16" r="2.5" fill="white"/>
-              </svg>
+            <div className="w-14 h-14 rounded-2xl flex items-center justify-center shadow-lg p-1.5" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
+              <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-contain" />
             </div>
-            <span className="font-display font-bold text-2xl" style={{ color: '#0c4a6e', letterSpacing: '0.12em' }}>CoReCe</span>
+            <span className="font-display font-bold text-2xl" style={{ color: '#14532d', letterSpacing: '0.12em' }}>CoReCe</span>
           </div>
           <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>ADMIN DASHBOARD</p>
         </div>
 
         {/* Card */}
-        <div className="rounded-2xl shadow-2xl overflow-hidden" style={{ background: 'white', border: '1px solid rgba(65,148,203,0.15)' }}>
+        <div className="rounded-2xl shadow-2xl overflow-hidden" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.15)' }}>
           {/* Tabs */}
-          <div className="flex" style={{ borderBottom: '1px solid #dce8f5' }}>
+          <div className="flex" style={{ borderBottom: '1px solid #dcfce7' }}>
             {['login', 'register'].map(t => (
               <button
                 key={t}
                 onClick={() => switchTab(t)}
                 className="flex-1 py-4 text-sm font-semibold capitalize transition-all"
                 style={{
-                  background: tab === t ? 'white' : '#f0f7fc',
-                  color: tab === t ? '#4194cb' : '#94a3b8',
-                  borderBottom: tab === t ? '2px solid #66b5de' : '2px solid transparent',
+                  background: tab === t ? 'white' : '#f0fdf4',
+                  color: tab === t ? '#2b9348' : '#94a3b8',
+                  borderBottom: tab === t ? '2px solid #45b85f' : '2px solid transparent',
                   fontFamily: 'DM Sans, sans-serif',
                   letterSpacing: '0.04em',
                 }}
@@ -217,7 +214,7 @@ export default function LoginPage() {
                       transition: 'border-color 0.2s',
                       fontFamily: 'DM Sans, sans-serif',
                     }}
-                    onFocus={e => e.target.style.borderColor = '#66b5de'}
+                    onFocus={e => e.target.style.borderColor = '#45b85f'}
                     onBlur={e => e.target.style.borderColor = '#e2e8f0'}
                   />
                 </div>
@@ -246,7 +243,7 @@ export default function LoginPage() {
                       color: '#0f172a', fontSize: '0.95rem', outline: 'none',
                       fontFamily: 'DM Sans, sans-serif',
                     }}
-                    onFocus={e => e.target.style.borderColor = '#66b5de'}
+                    onFocus={e => e.target.style.borderColor = '#45b85f'}
                     onBlur={e => e.target.style.borderColor = '#e2e8f0'}
                   />
                 </div>
@@ -256,9 +253,9 @@ export default function LoginPage() {
                   disabled={loginLoading}
                   className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all"
                   style={{
-                    background: loginLoading ? '#94a3b8' : 'linear-gradient(135deg, #66b5de, #4194cb)',
+                    background: loginLoading ? '#94a3b8' : 'linear-gradient(135deg, #45b85f, #2b9348)',
                     color: 'white',
-                    boxShadow: loginLoading ? 'none' : '0 4px 15px rgba(65,148,203,0.3)',
+                    boxShadow: loginLoading ? 'none' : '0 4px 15px rgba(43,147,72,0.3)',
                     cursor: loginLoading ? 'not-allowed' : 'pointer',
                     border: 'none',
                     fontSize: '0.95rem',
@@ -271,7 +268,7 @@ export default function LoginPage() {
 
                 <p className="text-center text-xs pt-1" style={{ color: '#94a3b8' }}>
                   No account yet?{' '}
-                  <button type="button" onClick={() => switchTab('register')} style={{ color: '#4194cb', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => switchTab('register')} style={{ color: '#2b9348', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
                     Create one
                   </button>
                 </p>
@@ -299,7 +296,7 @@ export default function LoginPage() {
                   <div className="p-3 rounded-lg text-sm" style={{ background: '#ddf0e8', border: '1px solid #7ab393', color: '#166534' }}>
                     <div className="font-semibold mb-1">{resetSuccess}</div>
                     {resetCode && (
-                      <div className="mt-2 text-center rounded-lg py-3 font-bold tracking-widest" style={{ background: '#f0f7fc', color: '#0c4a6e', fontSize: '1.4rem', fontFamily: 'JetBrains Mono' }}>
+                      <div className="mt-2 text-center rounded-lg py-3 font-bold tracking-widest" style={{ background: '#f0fdf4', color: '#14532d', fontSize: '1.4rem', fontFamily: 'JetBrains Mono' }}>
                         {resetCode}
                       </div>
                     )}
@@ -332,7 +329,7 @@ export default function LoginPage() {
                     disabled={resetLoading}
                     className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all"
                     style={{
-                      background: resetLoading ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #4194cb)',
+                      background: resetLoading ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #2b9348)',
                       color: 'white',
                       boxShadow: resetLoading ? 'none' : '0 4px 15px rgba(43,147,72,0.25)',
                       cursor: resetLoading ? 'not-allowed' : 'pointer',
@@ -379,9 +376,9 @@ export default function LoginPage() {
                     disabled={savingReset}
                     className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all"
                     style={{
-                      background: savingReset ? '#94a3b8' : 'linear-gradient(135deg, #4194cb, #2b9348)',
+                      background: savingReset ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #2b9348)',
                       color: 'white',
-                      boxShadow: savingReset ? 'none' : '0 4px 15px rgba(65,148,203,0.25)',
+                      boxShadow: savingReset ? 'none' : '0 4px 15px rgba(43,147,72,0.25)',
                       cursor: savingReset ? 'not-allowed' : 'pointer',
                       border: 'none',
                       fontSize: '0.95rem',
@@ -395,7 +392,7 @@ export default function LoginPage() {
 
                 <p className="text-center text-xs pt-1" style={{ color: '#94a3b8' }}>
                   Remembered it?{' '}
-                  <button type="button" onClick={() => switchTab('login')} style={{ color: '#4194cb', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => switchTab('login')} style={{ color: '#2b9348', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
                     Sign in
                   </button>
                 </p>
@@ -432,7 +429,7 @@ export default function LoginPage() {
                       value={regForm[f.key]}
                       onChange={e => setRegForm({ ...regForm, [f.key]: e.target.value })}
                       style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', color: '#0f172a', fontSize: '0.92rem', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
-                      onFocus={e => e.target.style.borderColor = '#66b5de'}
+                      onFocus={e => e.target.style.borderColor = '#45b85f'}
                       onBlur={e => e.target.style.borderColor = '#e2e8f0'}
                     />
                   </div>
@@ -451,14 +448,14 @@ export default function LoginPage() {
                         value={regForm[f.key]}
                         onChange={e => setRegForm({ ...regForm, [f.key]: e.target.value })}
                         style={{ width: '100%', padding: '0.65rem 0.75rem', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', color: '#0f172a', fontSize: '0.88rem', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
-                        onFocus={e => e.target.style.borderColor = '#66b5de'}
+                        onFocus={e => e.target.style.borderColor = '#45b85f'}
                         onBlur={e => e.target.style.borderColor = '#e2e8f0'}
                       />
                     </div>
                   ))}
                 </div>
                 <label className="flex items-center gap-2 cursor-pointer text-xs" style={{ color: '#64748b' }}>
-                  <input type="checkbox" checked={showPass} onChange={e => setShowPass(e.target.checked)} style={{ accentColor: '#66b5de' }} />
+                  <input type="checkbox" checked={showPass} onChange={e => setShowPass(e.target.checked)} style={{ accentColor: '#45b85f' }} />
                   Show passwords
                 </label>
 
@@ -490,9 +487,9 @@ export default function LoginPage() {
                   disabled={regLoading}
                   className="w-full py-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all mt-2"
                   style={{
-                    background: regLoading ? '#94a3b8' : 'linear-gradient(135deg, #4194cb, #2d6a9f)',
+                    background: regLoading ? '#94a3b8' : 'linear-gradient(135deg, #2b9348, #176534)',
                     color: 'white',
-                    boxShadow: regLoading ? 'none' : '0 4px 15px rgba(65,148,203,0.3)',
+                    boxShadow: regLoading ? 'none' : '0 4px 15px rgba(43,147,72,0.3)',
                     cursor: regLoading ? 'not-allowed' : 'pointer',
                     border: 'none',
                     fontSize: '0.95rem',
@@ -505,7 +502,7 @@ export default function LoginPage() {
 
                 <p className="text-center text-xs" style={{ color: '#94a3b8' }}>
                   Already have an account?{' '}
-                  <button type="button" onClick={() => switchTab('login')} style={{ color: '#4194cb', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
+                  <button type="button" onClick={() => switchTab('login')} style={{ color: '#2b9348', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
                     Sign in
                   </button>
                 </p>

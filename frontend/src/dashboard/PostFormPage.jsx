@@ -79,7 +79,7 @@ export default function PostFormPage() {
   if (loadingPost) return (
     <DashboardLayout>
       <div className="flex justify-center py-20">
-        <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#66b5de', borderTopColor: 'transparent' }} />
+        <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#45b85f', borderTopColor: 'transparent' }} />
       </div>
     </DashboardLayout>
   );
@@ -90,7 +90,7 @@ export default function PostFormPage() {
       <div className="max-w-4xl">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="font-display font-bold text-2xl" style={{ color: '#0c4a6e' }}>{isEdit ? 'Edit Post' : 'New Post'}</h1>
+            <h1 className="font-display font-bold text-2xl" style={{ color: '#0f172a' }}>{isEdit ? 'Edit Post' : 'New Post'}</h1>
             <p className="text-sm mt-1" style={{ color: '#94a3b8' }}>{isEdit ? `Editing: ${form.title}` : 'Create a new publication or announcement'}</p>
           </div>
           <button onClick={() => navigate('/dashboard/posts')} className="btn-outline text-sm">Back</button>
@@ -107,8 +107,8 @@ export default function PostFormPage() {
               </div>
 
               <div className="card-flat p-6">
-                <label className="label-light">Excerpt / Summary</label>
-                <textarea className="textarea-light" rows={3} style={{ minHeight: '80px' }} placeholder="Brief summary shown in listings..." value={form.excerpt} onChange={e => setForm({ ...form, excerpt: e.target.value })} />
+                <label className="label-light">Excerpt / Summary (optional)</label>
+                <textarea className="textarea-light" rows={3} style={{ minHeight: '80px' }} placeholder="Optional short preview. If empty, the public pages will preview the content automatically..." value={form.excerpt} onChange={e => setForm({ ...form, excerpt: e.target.value })} />
               </div>
 
               <div className="card-flat p-6">
@@ -157,13 +157,13 @@ export default function PostFormPage() {
                   </div>
                 ) : (
                   <div className="rounded-xl border-2 border-dashed p-6 text-center cursor-pointer transition-all"
-                    style={{ borderColor: '#66b5de', background: '#f0f7fc' }}
+                    style={{ borderColor: '#45b85f', background: '#f0fdf4' }}
                     onDrop={e => { e.preventDefault(); handleImageUpload(e.dataTransfer.files?.[0]); }}
                     onDragOver={e => e.preventDefault()}
                     onClick={() => fileRef.current?.click()}>
                     {uploading ? (
                       <div className="flex flex-col items-center gap-2">
-                        <div className="w-7 h-7 rounded-full border-2 animate-spin" style={{ borderColor: '#66b5de', borderTopColor: 'transparent' }} />
+                        <div className="w-7 h-7 rounded-full border-2 animate-spin" style={{ borderColor: '#45b85f', borderTopColor: 'transparent' }} />
                         <p className="text-xs" style={{ color: '#64748b' }}>Uploading...</p>
                       </div>
                     ) : (

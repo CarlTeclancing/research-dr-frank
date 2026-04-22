@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
 
 const AREAS = [
-  { title: 'Fundamental Continuum Science', color: '#4194cb', bg: '#dce8f5', desc: 'At the heart of CoReCe lies the investigation of continuous physical systems at their most fundamental level. Our researchers explore field theories, fluid dynamics, solid mechanics, and thermodynamics.', topics: ['Continuum Field Theory', 'Non-linear Elasticity', 'Thermodynamic Continua', 'Relativistic Fluid Dynamics', 'Quantum-Classical Interface'] },
+  { title: 'Fundamental Continuum Science', color: '#2b9348', bg: '#dcfce7', desc: 'At the heart of CoReCe lies the investigation of continuous physical systems at their most fundamental level. Our researchers explore field theories, fluid dynamics, solid mechanics, and thermodynamics.', topics: ['Continuum Field Theory', 'Non-linear Elasticity', 'Thermodynamic Continua', 'Relativistic Fluid Dynamics', 'Quantum-Classical Interface'] },
   { title: 'Continuum Engineering', color: '#2b9348', bg: '#ddf0e8', desc: 'Our engineering division applies continuum principles to solve real-world challenges in materials science, structural analysis, biomechanics, and aerospace.', topics: ['Smart Materials Design', 'Bio-inspired Structures', 'Fluid-Structure Interaction', 'Multi-scale Mechanics', 'Topology Optimization'] },
-  { title: 'Computational Methods', color: '#4194cb', bg: '#e7f4fb', desc: 'From high-order finite element methods to machine-learning accelerated simulation, we push the boundary of what can be computed.', topics: ['High-Order FEM', 'Meshfree Methods', 'ML-Enhanced Simulation', 'Adaptive Algorithms', 'Uncertainty Quantification'] },
+  { title: 'Computational Methods', color: '#2b9348', bg: '#e7f6ec', desc: 'From high-order finite element methods to machine-learning accelerated simulation, we push the boundary of what can be computed.', topics: ['High-Order FEM', 'Meshfree Methods', 'ML-Enhanced Simulation', 'Adaptive Algorithms', 'Uncertainty Quantification'] },
 ];
 
 const METHODOLOGIES = [
@@ -21,6 +22,17 @@ const RECENT_BREAKTHROUGHS = [
   { year: 2023, title: 'Physics-Informed Neural Networks v3.0', desc: 'Advanced PINN architecture achieving 10x faster convergence for coupled multi-physics problems.', authors: 'Dr. Sofia Reyes & team' },
   { year: 2023, title: 'Topology Optimization for Extreme Conditions', desc: 'New algorithm for designing structures optimal under simultaneous thermal, mechanical, and fluid loads.', authors: 'Research Team' },
 ];
+
+const getPostPreview = (post, maxLength = 170) => {
+  const rawText = post.excerpt || post.content || '';
+  const cleanText = rawText
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (cleanText.length <= maxLength) return cleanText;
+  return `${cleanText.slice(0, maxLength).trim()}...`;
+};
 
 export default function ResearchPage() {
   const [posts, setPosts] = useState([]);
@@ -79,7 +91,7 @@ export default function ResearchPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
             <div>
               {/* <div className="section-tag">Publications</div> */}
-              <h2 className="font-display font-bold text-3xl" style={{ color: '#0c4a6e' }}>Latest Research</h2>
+              <h2 className="font-display font-bold text-3xl" style={{ color: '#0f172a' }}>Latest Research</h2>
             </div>
             {categories.length > 1 && (
               <div className="flex flex-wrap gap-2">
@@ -95,7 +107,7 @@ export default function ResearchPage() {
           </div>
           {loading ? (
             <div className="flex justify-center py-16">
-              <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#66b5de', borderTopColor: 'transparent' }} />
+              <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#45b85f', borderTopColor: 'transparent' }} />
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-16" style={{ color: '#94a3b8' }}>
@@ -109,9 +121,12 @@ export default function ResearchPage() {
                   <div className="p-6">
                     <span className="text-xs font-mono tracking-widest" style={{ color: '#2b9348' }}>{post.category}</span>
                     <h3 className="font-semibold text-lg mt-2 mb-3 leading-snug" style={{ color: '#0f172a' }}>{post.title}</h3>
-                    {post.excerpt && <p className="text-sm leading-relaxed mb-4" style={{ color: '#64748b' }}>{post.excerpt}</p>}
+                    {getPostPreview(post) && <p className="text-sm leading-relaxed mb-4" style={{ color: '#64748b' }}>{getPostPreview(post)}</p>}
                     <div className="flex items-center justify-between text-xs" style={{ color: '#94a3b8', fontFamily: 'JetBrains Mono' }}>
                       <span>{new Date(post.created_at).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}</span>
+                      <Link to={`/posts/${post.id}`} className="font-bold" style={{ color: '#2b9348', textDecoration: 'none' }}>
+                        Read More
+                      </Link>
                     </div>
                   </div>
                 </article>

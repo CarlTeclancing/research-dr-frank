@@ -4,7 +4,7 @@ export default {
   theme: {
     extend: {
       colors: {
-        brand: { sky: '#4194cb', green: '#2b9348' },
+        brand: { green: '#2b9348', light: '#45b85f', dark: '#176534' },
         dark: { 900: '#020817', 800: '#040f24', 700: '#071a38', 600: '#0a2540' },
       },
       fontFamily: {

@@ -23,7 +23,7 @@ export default function ResearcherProfilePage() {
     return (
       <PublicLayout>
         <div className="flex items-center justify-center py-12 min-h-screen">
-          <div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#4194cb', animation: 'spin 1s linear infinite' }} />
+          <div className="spinner" style={{ width: '40px', height: '40px', borderRadius: '50%', border: '4px solid #e2e8f0', borderTopColor: '#2b9348', animation: 'spin 1s linear infinite' }} />
         </div>
       </PublicLayout>
     );
@@ -67,16 +67,17 @@ export default function ResearcherProfilePage() {
         <div className="relative z-10 max-w-6xl mx-auto px-6">
           <div className="grid md:grid-cols-3 gap-8 items-start">
             {/* Profile Image */}
-            <div>
+            <div className="flex justify-center md:justify-start">
               {researcher.image ? (
-                <img
-                  src={researcher.image}
-                  alt={researcher.name}
-                  className="w-full rounded-2xl shadow-xl object-cover"
-                  style={{ aspectRatio: '3/4' }}
-                />
+                <div className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full p-1.5 shadow-xl" style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}>
+                  <img
+                    src={researcher.image}
+                    alt={researcher.name}
+                    className="w-full h-full rounded-full object-cover border-4 border-white"
+                  />
+                </div>
               ) : (
-                <div className="w-full rounded-2xl shadow-xl flex items-center justify-center text-6xl font-bold" style={{ background: '#dce8f5', aspectRatio: '3/4', color: '#4194cb' }}>
+                <div className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full shadow-xl flex items-center justify-center text-6xl font-bold" style={{ background: '#dcfce7', color: '#2b9348', border: '6px solid white' }}>
                   {researcher.name[0]}
                 </div>
               )}
@@ -84,10 +85,10 @@ export default function ResearcherProfilePage() {
 
             {/* Profile Info */}
             <div className="md:col-span-2">
-              <h1 className="font-display font-black text-4xl mb-2" style={{ color: '#0c4a6e' }}>{researcher.name}</h1>
-              <p className="text-2xl font-semibold mb-2" style={{ color: '#4194cb' }}>{researcher.title}</p>
+              <h1 className="font-display font-black text-4xl mb-2" style={{ color: 'white', textShadow: '0 10px 28px rgba(0,0,0,0.22)' }}>{researcher.name}</h1>
+              <p className="text-2xl font-semibold mb-2" style={{ color: '#0f172a' }}>{researcher.title}</p>
               {researcher.specialization && (
-                <p className="text-lg mb-6" style={{ color: '#475569' }}>{researcher.specialization}</p>
+                <p className="text-lg mb-6" style={{ color: '#0f172a' }}>{researcher.specialization}</p>
               )}
 
               {cvUrl && (
@@ -97,9 +98,10 @@ export default function ResearcherProfilePage() {
                   rel="noreferrer"
                   className="inline-flex items-center gap-2 rounded-full px-5 py-3 mb-8 font-bold transition-all hover:-translate-y-0.5"
                   style={{
-                    background: 'linear-gradient(135deg, #2b9348, #4194cb)',
-                    color: 'white',
-                    boxShadow: '0 14px 30px rgba(43,147,72,0.22)',
+                    background: 'white',
+                    color: '#176534',
+                    border: '2px solid rgba(255,255,255,0.65)',
+                    boxShadow: '0 16px 34px rgba(0,0,0,0.18)',
                   }}
                 >
                   View CV
@@ -123,8 +125,8 @@ export default function ResearcherProfilePage() {
               onClick={() => setActiveTab(tab.id)}
               className="py-4 px-1 border-b-2 font-semibold whitespace-nowrap transition-colors"
               style={{
-                borderColor: activeTab === tab.id ? '#4194cb' : 'transparent',
-                color: activeTab === tab.id ? '#4194cb' : '#94a3b8'
+                borderColor: activeTab === tab.id ? '#2b9348' : 'transparent',
+                color: activeTab === tab.id ? '#2b9348' : '#94a3b8'
               }}
             >
               {tab.label}
@@ -139,7 +141,7 @@ export default function ResearcherProfilePage() {
           {/* About */}
           {activeTab === 'about' && (
             <div>
-              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0c4a6e' }}>About</h2>
+              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0f172a' }}>About</h2>
               {researcher.about ? (
                 <p className="leading-relaxed text-lg whitespace-pre-wrap" style={{ color: '#475569' }}>
                   {researcher.about}
@@ -153,9 +155,9 @@ export default function ResearcherProfilePage() {
           {/* Education */}
           {activeTab === 'education' && (
             <div>
-              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0c4a6e' }}>Educational Background</h2>
+              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0f172a' }}>Educational Background</h2>
               {education ? (
-                <div className="p-5 rounded-lg" style={{ background: '#f8fafc', borderLeft: '4px solid #4194cb' }}>
+                <div className="p-5 rounded-lg" style={{ background: '#f8fafc', borderLeft: '4px solid #2b9348' }}>
                   <p className="leading-relaxed whitespace-pre-wrap" style={{ color: '#475569' }}>{education}</p>
                 </div>
               ) : (
@@ -167,7 +169,7 @@ export default function ResearcherProfilePage() {
           {/* Contributions & Works */}
           {activeTab === 'contributions' && (
             <div>
-              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0c4a6e' }}>Works & Contributions</h2>
+              <h2 className="font-display font-bold text-3xl mb-6" style={{ color: '#0f172a' }}>Works & Contributions</h2>
               {contributions.length > 0 ? (
                 <ul className="space-y-4">
                   {contributions.map((contrib, idx) => (
@@ -191,7 +193,7 @@ export default function ResearcherProfilePage() {
           to { transform: rotate(360deg); }
         }
         .dot-bg {
-          background-image: radial-gradient(circle, #4194cb 1px, transparent 1px);
+          background-image: radial-gradient(circle, #2b9348 1px, transparent 1px);
           background-size: 30px 30px;
         }
       `}</style>

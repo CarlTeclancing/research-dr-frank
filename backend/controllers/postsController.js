@@ -20,7 +20,14 @@ const getAllPosts = async (req, res) => {
     if (offset) { query += ' OFFSET ?'; params.push(parseInt(offset)); }
 
     const [rows] = await pool.query(query, params);
-    const [countRows] = await pool.query('SELECT COUNT(*) as total FROM posts');
+    let countQuery = 'SELECT COUNT(*) as total FROM posts p';
+    const countParams = [];
+
+    if (status) { countParams.push(status); }
+    if (category) { countParams.push(category); }
+    if (conditions.length) countQuery += ' WHERE ' + conditions.join(' AND ');
+
+    const [countRows] = await pool.query(countQuery, countParams);
     
     res.json({ success: true, posts: rows, total: countRows[0].total });
   } catch (err) {

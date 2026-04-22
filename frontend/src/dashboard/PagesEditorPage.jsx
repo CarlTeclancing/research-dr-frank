@@ -6,7 +6,7 @@ import api from '../utils/api';
 
 const PAGE_DEFS = [
   {
-    name: 'home', label: 'Homepage', color: '#4194cb', bg: '#dce8f5', icon: 'H',
+    name: 'home', label: 'Homepage', color: '#2b9348', bg: '#dcfce7', icon: 'H',
     description: 'Edit the hero title, subtitle, and description shown on the public homepage.',
     fields: [
       { key: 'hero.title',       label: 'Hero Title',       type: 'input',    path: ['hero', 'title'] },
@@ -127,7 +127,7 @@ export default function PagesEditorPage() {
   return (
     <DashboardLayout>
       <div className="mb-6 sm:mb-8">
-        <h1 className="font-display font-bold text-xl sm:text-2xl" style={{ color: '#0c4a6e' }}>Pages Editor</h1>
+        <h1 className="font-display font-bold text-xl sm:text-2xl" style={{ color: '#0f172a' }}>Pages Editor</h1>
         <p className="text-xs sm:text-sm mt-1" style={{ color: '#94a3b8' }}>Edit content for public-facing pages of the CoReCe website.</p>
       </div>
 

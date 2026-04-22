@@ -11,6 +11,8 @@ const pagesRoutes = require('./routes/pages');
 const uploadRoutes = require('./routes/upload');
 const cvUploadRoutes = require('./routes/cvUpload');
 const researchersRoutes = require('./routes/researchers');
+const teamRoutes = require('./routes/team');
+const contactRoutes = require('./routes/contact');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -41,6 +43,8 @@ app.use('/api/pages', pagesRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/cv-upload', cvUploadRoutes);
 app.use('/api/researchers', researchersRoutes);
+app.use('/api/team', teamRoutes);
+app.use('/api/contact', contactRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

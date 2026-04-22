@@ -64,7 +64,7 @@ export default function PostsListPage() {
 
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
         <div>
-          <h1 className="font-display font-bold text-xl sm:text-2xl" style={{ color: '#0c4a6e' }}>Posts</h1>
+          <h1 className="font-display font-bold text-xl sm:text-2xl" style={{ color: '#0f172a' }}>Posts</h1>
           <p className="text-xs sm:text-sm mt-1" style={{ color: '#94a3b8' }}>{posts.length} total posts</p>
         </div>
         <Link to="/dashboard/posts/new" className="btn-primary text-sm whitespace-nowrap">+ New Post</Link>
@@ -77,7 +77,7 @@ export default function PostsListPage() {
             {['all', 'published', 'draft'].map(f => (
               <button key={f} onClick={() => setFilter(f)}
                 className="px-3 sm:px-4 py-2 rounded-lg text-xs font-bold border transition-all capitalize whitespace-nowrap"
-                style={{ background: filter === f ? '#4194cb' : 'white', color: filter === f ? 'white' : '#4194cb', borderColor: '#66b5de' }}>
+                style={{ background: filter === f ? '#2b9348' : 'white', color: filter === f ? 'white' : '#2b9348', borderColor: '#45b85f' }}>
                 {f}
               </button>
             ))}
@@ -87,7 +87,7 @@ export default function PostsListPage() {
 
       {loading ? (
         <div className="flex justify-center py-20">
-          <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#66b5de', borderTopColor: 'transparent' }} />
+          <div className="w-10 h-10 rounded-full border-2 animate-spin" style={{ borderColor: '#45b85f', borderTopColor: 'transparent' }} />
         </div>
       ) : filtered.length === 0 ? (
         <div className="card-flat p-12 text-center" style={{ background: '#f8fafc' }}>
@@ -113,7 +113,7 @@ export default function PostsListPage() {
                         {post.image ? (
                           <img src={getImageUrl(post.image)} alt="" className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg object-cover flex-shrink-0" />
                         ) : (
-                          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs sm:text-sm" style={{ background: '#dce8f5', color: '#4194cb' }}>P</div>
+                          <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg flex-shrink-0 flex items-center justify-center font-bold text-xs sm:text-sm" style={{ background: '#dcfce7', color: '#2b9348' }}>P</div>
                         )}
                         <div className="min-w-0 flex-1">
                           <p className="text-xs sm:text-sm font-semibold truncate" style={{ color: '#0f172a' }}>{post.title}</p>
@@ -125,7 +125,7 @@ export default function PostsListPage() {
                     <td className="px-3 sm:px-5 py-3 sm:py-4 hidden sm:table-cell"><span className="text-xs font-mono" style={{ color: '#64748b' }}>{post.category || '-'}</span></td>
                     <td className="px-3 sm:px-5 py-3 sm:py-4 hidden sm:table-cell">
                       <span className="text-xs px-2 sm:px-2.5 py-1 rounded-full font-semibold"
-                        style={{ background: post.status === 'published' ? '#e7f6ec' : '#e7f4fb', color: post.status === 'published' ? '#2b9348' : '#4194cb' }}>
+                        style={{ background: post.status === 'published' ? '#e7f6ec' : '#e7f6ec', color: post.status === 'published' ? '#2b9348' : '#2b9348' }}>
                         {post.status}
                       </span>
                     </td>
@@ -134,7 +134,7 @@ export default function PostsListPage() {
                       <div className="flex items-center gap-1 sm:gap-2">
                         <Link to={`/dashboard/posts/edit/${post.id}`}
                           className="text-xs px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg font-semibold transition-colors whitespace-nowrap"
-                          style={{ color: '#4194cb', background: '#dce8f5', border: '1px solid #66b5de', textDecoration: 'none' }}>
+                          style={{ color: '#2b9348', background: '#dcfce7', border: '1px solid #45b85f', textDecoration: 'none' }}>
                           Edit
                         </Link>
                         <button onClick={() => setConfirmDelete(post)}

@@ -134,7 +134,7 @@ export default function TeamManagementPage() {
         <button
           onClick={() => { resetForm(); setIsModalOpen(true); }}
           className="px-4 sm:px-6 py-2 rounded-lg font-semibold flex items-center gap-2 flex-shrink-0 w-fit text-sm"
-          style={{ background: '#4194cb', color: 'white' }}
+          style={{ background: '#2b9348', color: 'white' }}
         >
           + Add Member
         </button>
@@ -152,12 +152,12 @@ export default function TeamManagementPage() {
                     src={member.image}
                     alt={member.name}
                     className="w-12 h-12 rounded-full object-cover flex-shrink-0"
-                    style={{ border: '2px solid #4194cb' }}
+                    style={{ border: '2px solid #2b9348' }}
                   />
                 ) : (
                   <div
                     className="w-12 h-12 rounded-full flex items-center justify-center font-display font-bold text-sm flex-shrink-0"
-                    style={{ background: '#4194cb18', color: '#4194cb', border: '2px solid #4194cb30' }}
+                    style={{ background: '#2b934818', color: '#2b9348', border: '2px solid #2b934830' }}
                   >
                     {member.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
                   </div>
@@ -171,7 +171,7 @@ export default function TeamManagementPage() {
                 <button
                   onClick={() => handleEdit(member)}
                   className="p-2 rounded-md hover:bg-blue-50 transition-colors text-lg"
-                  style={{ color: '#4194cb' }}
+                  style={{ color: '#2b9348' }}
                   title="Edit"
                 >
                   ✎
@@ -196,7 +196,7 @@ export default function TeamManagementPage() {
           <button
             onClick={() => { resetForm(); setIsModalOpen(true); }}
             className="px-4 py-2 rounded-lg font-semibold"
-            style={{ background: '#dce8f5', color: '#4194cb' }}
+            style={{ background: '#dcfce7', color: '#2b9348' }}
           >
             Add First Member
           </button>
@@ -233,7 +233,7 @@ export default function TeamManagementPage() {
                   className="w-full px-3 py-2 rounded-lg border focus:outline-none focus:ring-2"
                   style={{
                     borderColor: '#e2e8f0',
-                    focusRing: '#4194cb',
+                    focusRing: '#2b9348',
                     color: '#0f172a',
                   }}
                 />
@@ -251,7 +251,7 @@ export default function TeamManagementPage() {
                   className="w-full px-3 py-2 rounded-lg border focus:outline-none focus:ring-2"
                   style={{
                     borderColor: '#e2e8f0',
-                    focusRing: '#4194cb',
+                    focusRing: '#2b9348',
                     color: '#0f172a',
                   }}
                 />
@@ -331,7 +331,7 @@ export default function TeamManagementPage() {
                   type="submit"
                   className="flex-1 px-4 py-2 rounded-lg font-semibold"
                   style={{
-                    background: '#4194cb',
+                    background: '#2b9348',
                     color: 'white',
                   }}
                 >
