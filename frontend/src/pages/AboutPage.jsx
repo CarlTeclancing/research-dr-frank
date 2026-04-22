@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import PublicLayout from '../components/PublicLayout';
 import { loadTeam } from '../data/teamData';
 
@@ -12,18 +12,92 @@ const VALUES = [
 
 export default function AboutPage() {
   const [team] = useState(() => loadTeam());
-  const [carouselIndex, setCarouselIndex] = useState(0);
+  const leadershipScrollerRef = useRef(null);
+  const autoScrollPausedRef = useRef(false);
+  const pauseTimeoutRef = useRef(null);
+  const animationFrameRef = useRef(null);
+  const lastFrameTimeRef = useRef(null);
+  const leadershipCards = team.length > 1 ? [...team, ...team, ...team] : team;
 
-  // Auto-scroll carousel
+  const normalizeLeadershipScroll = () => {
+    const scroller = leadershipScrollerRef.current;
+    if (!scroller || team.length <= 1) return;
+
+    const loopWidth = scroller.scrollWidth / 3;
+    if (loopWidth <= scroller.clientWidth) return;
+
+    if (scroller.scrollLeft >= loopWidth * 2) {
+      scroller.scrollLeft -= loopWidth;
+    } else if (scroller.scrollLeft <= 0) {
+      scroller.scrollLeft += loopWidth;
+    }
+  };
+
+  const scrollLeadership = (direction) => {
+    const scroller = leadershipScrollerRef.current;
+    if (!scroller) return;
+
+    pauseLeadershipAutoScroll();
+    const amount = Math.min(scroller.clientWidth * 0.85, 720);
+
+    if (direction < 0 && scroller.scrollLeft <= 4 && team.length > 1) {
+      scroller.scrollLeft = scroller.scrollWidth / 3;
+    }
+
+    scroller.scrollBy({ left: direction * amount, behavior: 'smooth' });
+  };
+
+  const pauseLeadershipAutoScroll = () => {
+    autoScrollPausedRef.current = true;
+    window.clearTimeout(pauseTimeoutRef.current);
+    pauseTimeoutRef.current = window.setTimeout(() => {
+      autoScrollPausedRef.current = false;
+    }, 4500);
+  };
+
   useEffect(() => {
-    if (team.length <= 4) return;
-    
-    const interval = setInterval(() => {
-      setCarouselIndex(prev => (prev < team.length - 4 ? prev + 1 : 0));
-    }, 3000); // Move every 3 seconds
+    if (team.length <= 1) return undefined;
 
-    return () => clearInterval(interval);
-  }, [team]);
+    const resetToMiddleSet = () => {
+      const scroller = leadershipScrollerRef.current;
+      if (!scroller) return;
+
+      const loopWidth = scroller.scrollWidth / 3;
+      if (loopWidth > scroller.clientWidth) {
+        scroller.scrollLeft = loopWidth;
+      }
+    };
+
+    const animate = (timestamp) => {
+      const scroller = leadershipScrollerRef.current;
+      if (!scroller) return;
+
+      if (lastFrameTimeRef.current === null) {
+        lastFrameTimeRef.current = timestamp;
+      }
+
+      const elapsed = timestamp - lastFrameTimeRef.current;
+      lastFrameTimeRef.current = timestamp;
+
+      if (!autoScrollPausedRef.current) {
+        scroller.scrollLeft += elapsed * 0.045;
+        normalizeLeadershipScroll();
+      }
+
+      animationFrameRef.current = window.requestAnimationFrame(animate);
+    };
+
+    const startFrame = window.requestAnimationFrame(() => {
+      resetToMiddleSet();
+      animationFrameRef.current = window.requestAnimationFrame(animate);
+    });
+
+    return () => {
+      window.cancelAnimationFrame(startFrame);
+      window.cancelAnimationFrame(animationFrameRef.current);
+      window.clearTimeout(pauseTimeoutRef.current);
+    };
+  }, [team.length]);
 
   return (
     <PublicLayout>
@@ -80,19 +154,49 @@ export default function AboutPage() {
             </div>
           ) : (
             <div className="relative">
-              {/* Carousel Container - Shows 4 cards at a time */}
+              {team.length > 1 && (
+                <div className="mb-4 flex justify-end gap-2">
+                  <button
+                    type="button"
+                    onClick={() => scrollLeadership(-1)}
+                    className="w-10 h-10 rounded-full border flex items-center justify-center transition-all hover:-translate-y-0.5"
+                    style={{ borderColor: '#9bd6ad', color: '#176534', background: 'white' }}
+                    aria-label="Scroll leadership cards left"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m15 18-6-6 6-6" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollLeadership(1)}
+                    className="w-10 h-10 rounded-full border flex items-center justify-center transition-all hover:-translate-y-0.5"
+                    style={{ borderColor: '#9bd6ad', color: '#176534', background: 'white' }}
+                    aria-label="Scroll leadership cards right"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+              )}
+
               <div
-                className="overflow-hidden"
-                style={{ cursor: 'grab' }}
+                ref={leadershipScrollerRef}
+                className="leadership-scroller overflow-x-auto pb-5"
+                onPointerDown={pauseLeadershipAutoScroll}
+                onWheel={pauseLeadershipAutoScroll}
+                onTouchStart={pauseLeadershipAutoScroll}
+                onScroll={normalizeLeadershipScroll}
+                style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}
               >
-                <div
-                  className="flex gap-6 transition-transform duration-700 ease-out"
-                  style={{
-                    transform: `translateX(calc(-${carouselIndex} * (calc(100% / 4 + 1.5rem))))`
-                  }}
-                >
-                  {team.map(m => (
-                    <div key={m.id} className="card p-6 text-center flex-shrink-0" style={{ minWidth: 'calc(25% - 4.5px)' }}>
+                <div className="flex gap-6 pr-6">
+                  {leadershipCards.map((m, idx) => (
+                    <div
+                      key={`${m.id}-${idx}`}
+                      className="card p-6 text-center flex-shrink-0"
+                      style={{ width: 'min(86vw, 360px)', scrollSnapAlign: 'start' }}
+                    >
                       {m.image ? (
                         <img
                           src={m.image}
@@ -112,28 +216,16 @@ export default function AboutPage() {
                   ))}
                 </div>
               </div>
-
-              {/* Indicator Dots */}
-              {team.length > 4 && (
-                <div className="flex justify-center gap-2 mt-8">
-                  {[...Array(team.length - 3)].map((_, i) => (
-                    <button
-                      key={i}
-                      onClick={() => setCarouselIndex(i)}
-                      className="w-2 h-2 rounded-full transition-all"
-                      style={{
-                        background: carouselIndex === i ? '#2b9348' : '#cbd5e1',
-                        width: carouselIndex === i ? '24px' : '8px'
-                      }}
-                      aria-label={`Go to slide ${i + 1}`}
-                    />
-                  ))}
-                </div>
-              )}
             </div>
           )}
         </div>
       </section>
+
+      <style>{`
+        .leadership-scroller::-webkit-scrollbar {
+          display: none;
+        }
+      `}</style>
     </PublicLayout>
   );
 }
