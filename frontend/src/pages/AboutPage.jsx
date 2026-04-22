@@ -50,9 +50,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="public-section-alt py-20">
+      <section className="public-section-alt py-14">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
+          <div className="text-center mb-8">
             {/* <div className="section-tag">What Drives Us</div> */}
             <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Core Values</h2>
           </div>
@@ -68,9 +68,9 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <section className="public-section py-20">
+      <section className="public-section py-14">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="text-center mb-14">
+          <div className="text-center mb-8">
             {/* <div className="section-tag">Leadership</div> */}
             <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Research Leadership</h2>
           </div>
