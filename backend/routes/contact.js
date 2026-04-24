@@ -7,10 +7,11 @@ const {
   deleteContactMessage,
 } = require('../controllers/contactController');
 const authMiddleware = require('../middleware/auth');
+const authorizePermissions = require('../middleware/authorizePermissions');
 
 router.post('/', createContactMessage);
-router.get('/', authMiddleware, getContactMessages);
-router.put('/:id/status', authMiddleware, updateContactMessageStatus);
-router.delete('/:id', authMiddleware, deleteContactMessage);
+router.get('/', authMiddleware, authorizePermissions('manage_messages'), getContactMessages);
+router.put('/:id/status', authMiddleware, authorizePermissions('manage_messages'), updateContactMessageStatus);
+router.delete('/:id', authMiddleware, authorizePermissions('manage_messages'), deleteContactMessage);
 
 module.exports = router;

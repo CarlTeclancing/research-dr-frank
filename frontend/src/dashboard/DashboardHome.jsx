@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import DashboardLayout from './DashboardLayout';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import api, { getImageUrl } from '../utils/api';
 
 const StatIcon = ({ type }) => {
@@ -104,6 +104,13 @@ export default function DashboardHome() {
     { label: 'Pages', value: 2, color: '#2b9348', bg: '#e7f6ec', icon: 'pages' },
   ];
 
+  const quickActions = [
+    { label: 'Create New Post',  to: '/dashboard/posts/new', color: '#2b9348', bg: '#dcfce7', icon: '+', permission: 'manage_posts' },
+    { label: 'Manage All Posts', to: '/dashboard/posts',     color: '#2b9348', bg: '#e7f6ec', icon: '=', permission: 'manage_posts' },
+    { label: 'Edit Pages',       to: '/dashboard/pages',     color: '#2b9348', bg: '#e7f6ec', icon: 'P', permission: 'manage_pages' },
+    { label: 'View Public Site', to: '/', external: true,    color: '#2b9348', bg: '#e7f6ec', icon: '>' },
+  ].filter((item) => !item.permission || user?.permissions?.[item.permission]);
+
   return (
     <DashboardLayout>
       <div className="mb-6 sm:mb-8">
@@ -133,12 +140,7 @@ export default function DashboardHome() {
         <div className="lg:col-span-1 order-2 lg:order-1">
           <h2 className="font-semibold text-xs mb-3 sm:mb-4 font-mono tracking-widest" style={{ color: '#94a3b8', letterSpacing: '0.12em' }}>QUICK ACTIONS</h2>
           <div className="space-y-2">
-            {[
-              { label: 'Create New Post',  to: '/dashboard/posts/new', color: '#2b9348', bg: '#dcfce7', icon: '+' },
-              { label: 'Manage All Posts', to: '/dashboard/posts',     color: '#2b9348', bg: '#e7f6ec', icon: '=' },
-              { label: 'Edit Pages',       to: '/dashboard/pages',     color: '#2b9348', bg: '#e7f6ec', icon: 'P' },
-              { label: 'View Public Site', to: '/', external: true,    color: '#2b9348', bg: '#e7f6ec', icon: '>' },
-            ].map(a => (
+            {quickActions.map(a => (
               <Link key={a.label} to={a.to} target={a.external ? '_blank' : undefined}
                 className="flex items-center gap-3 p-3.5 rounded-xl border transition-all"
                 style={{ background: 'white', borderColor: '#e2e8f0', textDecoration: 'none', color: '#0f172a' }}

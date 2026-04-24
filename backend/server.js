@@ -4,7 +4,7 @@ const path = require('path');
 const fs = require('fs');
 require('dotenv').config();
 
-const { testConnection } = require('./config/db');
+const { testConnection, ensureAuthRoles } = require('./config/db');
 const authRoutes = require('./routes/auth');
 const postsRoutes = require('./routes/posts');
 const pagesRoutes = require('./routes/pages');
@@ -68,6 +68,7 @@ app.use((err, req, res, next) => {
 // Start server
 async function start() {
   await testConnection();
+  await ensureAuthRoles();
   app.listen(PORT, () => {
     console.log(` CoReCe API running at http://localhost:${PORT}`);
     console.log(` Uploads served at http://localhost:${PORT}/uploads`);

@@ -8,6 +8,82 @@ const createResetCodeHash = (userId, code) => {
   return crypto.createHash('sha256').update(`${userId}:${code}`).digest('hex');
 };
 
+const DEFAULT_PERMISSIONS = {
+  manage_staff: false,
+  manage_pages: false,
+  manage_team: false,
+  manage_researchers: false,
+  manage_messages: false,
+  manage_posts: false,
+  delete_posts: false,
+  upload_files: false,
+};
+
+const ADMIN_PRESET = {
+  ...DEFAULT_PERMISSIONS,
+  manage_team: true,
+  manage_researchers: true,
+  manage_messages: true,
+  manage_posts: true,
+  delete_posts: true,
+  upload_files: true,
+};
+
+const EDITOR_PRESET = {
+  ...DEFAULT_PERMISSIONS,
+  manage_posts: true,
+  upload_files: true,
+};
+
+const normalizePermissions = (value) => {
+  if (!value) return { ...DEFAULT_PERMISSIONS };
+  if (typeof value === 'object') return { ...DEFAULT_PERMISSIONS, ...value };
+
+  try {
+    return { ...DEFAULT_PERMISSIONS, ...JSON.parse(value) };
+  } catch {
+    return { ...DEFAULT_PERMISSIONS };
+  }
+};
+
+const formatUser = (user) => ({
+  id: user.id,
+  email: user.email,
+  name: user.name,
+  role: user.role,
+  created_at: user.created_at,
+  permissions: normalizePermissions(user.permissions),
+});
+
+const getSetupStatus = async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      "SELECT COUNT(*) AS adminCount FROM users WHERE role IN ('admin', 'editor')"
+    );
+    const adminCount = Number(rows[0]?.adminCount || 0);
+
+    res.json({
+      success: true,
+      hasAdmin: adminCount > 0,
+    });
+  } catch (err) {
+    console.error('Setup status error:', err);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
+const listAdmins = async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      "SELECT id, name, email, role, permissions, created_at FROM users WHERE role IN ('admin', 'editor') ORDER BY created_at ASC"
+    );
+    res.json({ success: true, admins: rows.map(formatUser) });
+  } catch (err) {
+    console.error('List admins error:', err);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
 const login = async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password)
@@ -25,7 +101,7 @@ const login = async (req, res) => {
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
-    res.json({ success: true, token, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
+    res.json({ success: true, token, user: formatUser(user) });
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ success: false, message: 'Server error.' });
@@ -45,13 +121,28 @@ const register = async (req, res) => {
   if (!/\S+@\S+\.\S+/.test(email))
     return res.status(400).json({ success: false, message: 'Invalid email address.' });
   try {
+    const [admins] = await pool.query("SELECT id FROM users WHERE role IN ('admin', 'editor') LIMIT 1");
+    if (admins.length > 0)
+      return res.status(403).json({ success: false, message: 'Admin registration is closed. Sign in or reset your password.' });
+
     const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [email.trim().toLowerCase()]);
     if (existing.length > 0)
       return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
     const hashed = await bcrypt.hash(password, 12);
+    const permissions = {
+      ...DEFAULT_PERMISSIONS,
+      manage_staff: true,
+      manage_pages: true,
+      manage_team: true,
+      manage_researchers: true,
+      manage_messages: true,
+      manage_posts: true,
+      delete_posts: true,
+      upload_files: true,
+    };
     const [result] = await pool.query(
-      'INSERT INTO users (name, email, password, role) VALUES (?, ?, ?, ?)',
-      [name.trim(), email.trim().toLowerCase(), hashed, 'admin']
+      'INSERT INTO users (name, email, password, role, permissions) VALUES (?, ?, ?, ?, ?)',
+      [name.trim(), email.trim().toLowerCase(), hashed, 'admin', JSON.stringify(permissions)]
     );
     const token = jwt.sign(
       { id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'admin' },
@@ -62,7 +153,7 @@ const register = async (req, res) => {
       success: true,
       message: 'Account created successfully.',
       token,
-      user: { id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'admin' },
+      user: formatUser({ id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'admin', permissions }),
     });
   } catch (err) {
     console.error('Register error:', err);
@@ -70,11 +161,61 @@ const register = async (req, res) => {
   }
 };
 
+const createAdmin = async (req, res) => {
+  const { name, email, password, role, permissions } = req.body;
+
+  if (!req.user || !req.user.permissions?.manage_staff) {
+    return res.status(403).json({ success: false, message: 'You do not have permission to manage staff accounts.' });
+  }
+  if (!name || !email || !password) {
+    return res.status(400).json({ success: false, message: 'Name, email, and password are required.' });
+  }
+  if (password.length < 8) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
+  }
+  if (!/\S+@\S+\.\S+/.test(email)) {
+    return res.status(400).json({ success: false, message: 'Invalid email address.' });
+  }
+  if (!['admin', 'editor'].includes(role)) {
+    return res.status(400).json({ success: false, message: 'Please choose a valid role.' });
+  }
+
+  try {
+    const normalizedEmail = email.trim().toLowerCase();
+    const [existing] = await pool.query('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
+    if (existing.length > 0) {
+      return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+    }
+
+    const hashed = await bcrypt.hash(password, 12);
+    const basePermissions = role === 'admin' ? ADMIN_PRESET : EDITOR_PRESET;
+    const normalizedPermissions = {
+      ...basePermissions,
+      ...normalizePermissions(permissions),
+      manage_staff: false,
+      manage_pages: role === 'admin' ? Boolean(normalizePermissions(permissions).manage_pages) : false,
+    };
+    const [result] = await pool.query(
+      'INSERT INTO users (name, email, password, role, permissions) VALUES (?, ?, ?, ?, ?)',
+      [name.trim(), normalizedEmail, hashed, role, JSON.stringify(normalizedPermissions)]
+    );
+
+    res.status(201).json({
+      success: true,
+      message: 'Staff account created successfully.',
+      admin: formatUser({ id: result.insertId, name: name.trim(), email: normalizedEmail, role, permissions: normalizedPermissions }),
+    });
+  } catch (err) {
+    console.error('Create admin error:', err);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
 const getMe = async (req, res) => {
   try {
-    const [rows] = await pool.query('SELECT id, email, name, role, created_at FROM users WHERE id = ?', [req.user.id]);
+    const [rows] = await pool.query('SELECT id, email, name, role, permissions, created_at FROM users WHERE id = ?', [req.user.id]);
     if (rows.length === 0) return res.status(404).json({ success: false, message: 'User not found.' });
-    res.json({ success: true, user: rows[0] });
+    res.json({ success: true, user: formatUser(rows[0]) });
   } catch (err) {
     res.status(500).json({ success: false, message: 'Server error.' });
   }
@@ -177,8 +318,11 @@ const resetPassword = async (req, res) => {
 };
 
 module.exports = {
+  getSetupStatus,
+  listAdmins,
   login,
   register,
+  createAdmin,
   getMe,
   changePassword,
   forgotPassword,

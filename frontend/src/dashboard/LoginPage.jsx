@@ -1,20 +1,63 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import api from '../utils/api';
 import logoImg from '../assets/logo.PNG';
+
+function AlertIcon({ color = 'currentColor' }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M12 8v5" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <circle cx="12" cy="16.5" r="1" fill={color} />
+      <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function CheckIcon({ color = 'currentColor' }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m5 13 4 4L19 7" stroke={color} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function EyeIcon({ open = true, color = 'currentColor' }) {
+  return open ? (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" stroke={color} strokeWidth="2" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="3" stroke={color} strokeWidth="2" />
+    </svg>
+  ) : (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="m3 3 18 18" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <path d="M10.58 10.58A2 2 0 0 0 12 14a2 2 0 0 0 1.42-.58" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <path d="M9.88 5.09A10.94 10.94 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.06 3.81" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6.61 6.61C4.62 7.9 3.24 9.96 2 12c0 0 3.5 7 10 7 2.05 0 3.82-.7 5.31-1.61" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ArrowRightIcon({ color = 'currentColor' }) {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 12h14" stroke={color} strokeWidth="2" strokeLinecap="round" />
+      <path d="m13 6 6 6-6 6" stroke={color} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 
 export default function LoginPage() {
   const { login, isAuthenticated } = useAuth();
   const navigate = useNavigate();
-  const [tab, setTab] = useState('login'); // 'login' | 'register' | 'forgot'
+  const [tab, setTab] = useState('login');
+  const [hasAdmin, setHasAdmin] = useState(true);
+  const [statusLoading, setStatusLoading] = useState(true);
 
-  // Login state
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [loginError, setLoginError] = useState('');
   const [loginLoading, setLoginLoading] = useState(false);
 
-  // Register state
   const [regForm, setRegForm] = useState({ name: '', email: '', password: '', confirmPassword: '', secretKey: '' });
   const [regError, setRegError] = useState('');
   const [regSuccess, setRegSuccess] = useState('');
@@ -22,7 +65,6 @@ export default function LoginPage() {
   const [showPass, setShowPass] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
 
-  // Password reset state
   const [resetEmail, setResetEmail] = useState('');
   const [resetForm, setResetForm] = useState({ email: '', code: '', password: '', confirmPassword: '' });
   const [resetError, setResetError] = useState('');
@@ -35,27 +77,74 @@ export default function LoginPage() {
     if (isAuthenticated) navigate('/dashboard', { replace: true });
   }, [isAuthenticated, navigate]);
 
+  useEffect(() => {
+    let active = true;
+
+    api.get('/auth/setup-status')
+      .then((res) => {
+        if (!active) return;
+        const nextHasAdmin = Boolean(res.data?.hasAdmin);
+        setHasAdmin(nextHasAdmin);
+        if (nextHasAdmin) {
+          setTab((current) => (current === 'register' ? 'login' : current));
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        setHasAdmin(true);
+        setTab((current) => (current === 'register' ? 'login' : current));
+      })
+      .finally(() => {
+        if (active) setStatusLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
-    if (!loginForm.email || !loginForm.password) { setLoginError('Both fields are required.'); return; }
-    setLoginError(''); setLoginLoading(true);
+    if (!loginForm.email || !loginForm.password) {
+      setLoginError('Both fields are required.');
+      return;
+    }
+
+    setLoginError('');
+    setLoginLoading(true);
+
     try {
       await login(loginForm.email, loginForm.password);
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setLoginError(err.response?.data?.message || 'Login failed. Check your credentials.');
-    } finally { setLoginLoading(false); }
+    } finally {
+      setLoginLoading(false);
+    }
   };
 
   const handleRegister = async (e) => {
     e.preventDefault();
-    setRegError(''); setRegSuccess('');
+    setRegError('');
+    setRegSuccess('');
+
     if (!regForm.name || !regForm.email || !regForm.password || !regForm.secretKey) {
-      setRegError('All fields are required.'); return;
+      setRegError('All fields are required.');
+      return;
     }
-    if (regForm.password.length < 8) { setRegError('Password must be at least 8 characters.'); return; }
-    if (regForm.password !== regForm.confirmPassword) { setRegError('Passwords do not match.'); return; }
+
+    if (regForm.password.length < 8) {
+      setRegError('Password must be at least 8 characters.');
+      return;
+    }
+
+    if (regForm.password !== regForm.confirmPassword) {
+      setRegError('Passwords do not match.');
+      return;
+    }
+
     setRegLoading(true);
+
     try {
       const res = await api.post('/auth/register', {
         name: regForm.name,
@@ -63,13 +152,16 @@ export default function LoginPage() {
         password: regForm.password,
         secretKey: regForm.secretKey,
       });
+
       localStorage.setItem('corece_token', res.data.token);
       localStorage.setItem('corece_user', JSON.stringify(res.data.user));
       setRegSuccess('Account created! Redirecting...');
       setTimeout(() => navigate('/dashboard', { replace: true }), 1200);
     } catch (err) {
       setRegError(err.response?.data?.message || 'Registration failed.');
-    } finally { setRegLoading(false); }
+    } finally {
+      setRegLoading(false);
+    }
   };
 
   const handleForgotPassword = async (e) => {
@@ -84,11 +176,12 @@ export default function LoginPage() {
     }
 
     setResetLoading(true);
+
     try {
       const res = await api.post('/auth/forgot-password', { email: resetEmail });
       setResetSuccess(res.data.message || 'Password reset code created.');
       setResetCode(res.data.resetCode || '');
-      setResetForm(prev => ({ ...prev, email: resetEmail, code: res.data.resetCode || '' }));
+      setResetForm((prev) => ({ ...prev, email: resetEmail, code: res.data.resetCode || '' }));
     } catch (err) {
       setResetError(err.response?.data?.message || 'Failed to create reset code.');
     } finally {
@@ -105,22 +198,26 @@ export default function LoginPage() {
       setResetError('Email, code, and both password fields are required.');
       return;
     }
+
     if (resetForm.password.length < 8) {
       setResetError('Password must be at least 8 characters.');
       return;
     }
+
     if (resetForm.password !== resetForm.confirmPassword) {
       setResetError('Passwords do not match.');
       return;
     }
 
     setSavingReset(true);
+
     try {
       const res = await api.post('/auth/reset-password', {
         email: resetForm.email,
         code: resetForm.code,
         password: resetForm.password,
       });
+
       setResetSuccess(res.data.message || 'Password reset successfully. You can now sign in.');
       setResetCode('');
       setResetForm({ email: '', code: '', password: '', confirmPassword: '' });
@@ -134,6 +231,9 @@ export default function LoginPage() {
   };
 
   const switchTab = (nextTab) => {
+    if (nextTab === 'register' && hasAdmin) {
+      return;
+    }
     setTab(nextTab);
     setLoginError('');
     setRegError('');
@@ -145,28 +245,31 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center px-4" style={{ background: '#ffffff' }}>
-      {/* Background decoration */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
         <div className="absolute -bottom-40 -left-40 w-96 h-96 rounded-full opacity-10" style={{ background: '#2b9348' }} />
       </div>
 
       <div className="relative w-full max-w-md">
-        {/* Logo */}
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-2">
-            <div className="w-40 h-20 rounded-2xl flex items-center justify-center shadow-lg p-2" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
-              <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-contain" />
+        <div className="text-center mb-7">
+          <div className="flex items-center justify-center mb-0.5">
+            <div className="overflow-hidden w-64 h-20 sm:w-72 sm:h-24">
+              <img
+                src={logoImg}
+                alt="CoReCe Logo"
+                className="w-full h-full object-cover"
+                style={{ objectPosition: 'center 47%' }}
+              />
             </div>
           </div>
-          <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>ADMIN DASHBOARD</p>
+          <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>
+            ADMIN DASHBOARD
+          </p>
         </div>
 
-        {/* Card */}
         <div className="rounded-2xl shadow-2xl overflow-hidden" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.15)' }}>
-          {/* Tabs */}
           <div className="flex" style={{ borderBottom: '1px solid #dcfce7' }}>
-            {['login', 'register'].map(t => (
+            {['login', ...(!hasAdmin ? ['register'] : [])].map((t) => (
               <button
                 key={t}
                 onClick={() => switchTab(t)}
@@ -185,16 +288,15 @@ export default function LoginPage() {
           </div>
 
           <div className="p-8">
-            {/* LOGIN FORM */}
             {tab === 'login' && (
               <form onSubmit={handleLogin} className="space-y-5">
                 <div>
-                  <p className="text-sm mb-5" style={{ color: '#64748b' }}>Welcome back — sign in to manage your platform.</p>
+                  <p className="text-sm mb-5" style={{ color: '#64748b' }}>Welcome back - sign in to manage your platform.</p>
                 </div>
 
                 {loginError && (
                   <div className="p-3 rounded-lg text-sm flex items-center gap-2" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626' }}>
-                    <span>⚠</span> {loginError}
+                    <AlertIcon color="#dc2626" /> {loginError}
                   </div>
                 )}
 
@@ -204,17 +306,22 @@ export default function LoginPage() {
                     type="email"
                     placeholder="admin@corece.org"
                     value={loginForm.email}
-                    onChange={e => setLoginForm({ ...loginForm, email: e.target.value })}
+                    onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
                     autoComplete="email"
                     style={{
-                      width: '100%', padding: '0.7rem 1rem', borderRadius: '8px',
-                      border: '1.5px solid #e2e8f0', background: '#f8fafc',
-                      color: '#0f172a', fontSize: '0.95rem', outline: 'none',
+                      width: '100%',
+                      padding: '0.7rem 1rem',
+                      borderRadius: '8px',
+                      border: '1.5px solid #e2e8f0',
+                      background: '#f8fafc',
+                      color: '#0f172a',
+                      fontSize: '0.95rem',
+                      outline: 'none',
                       transition: 'border-color 0.2s',
                       fontFamily: 'DM Sans, sans-serif',
                     }}
-                    onFocus={e => e.target.style.borderColor = '#45b85f'}
-                    onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                    onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
+                    onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                   />
                 </div>
 
@@ -232,18 +339,23 @@ export default function LoginPage() {
                   </div>
                   <input
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="Enter your password"
                     value={loginForm.password}
-                    onChange={e => setLoginForm({ ...loginForm, password: e.target.value })}
+                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
                     autoComplete="current-password"
                     style={{
-                      width: '100%', padding: '0.7rem 1rem', borderRadius: '8px',
-                      border: '1.5px solid #e2e8f0', background: '#f8fafc',
-                      color: '#0f172a', fontSize: '0.95rem', outline: 'none',
+                      width: '100%',
+                      padding: '0.7rem 1rem',
+                      borderRadius: '8px',
+                      border: '1.5px solid #e2e8f0',
+                      background: '#f8fafc',
+                      color: '#0f172a',
+                      fontSize: '0.95rem',
+                      outline: 'none',
                       fontFamily: 'DM Sans, sans-serif',
                     }}
-                    onFocus={e => e.target.style.borderColor = '#45b85f'}
-                    onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                    onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
+                    onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                   />
                 </div>
 
@@ -261,20 +373,33 @@ export default function LoginPage() {
                   }}
                 >
                   {loginLoading ? (
-                    <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Signing in…</>
-                  ) : 'Sign In →'}
+                    <>
+                      <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                      Signing in...
+                    </>
+                  ) : (
+                    <>
+                      <span>Sign In</span>
+                      <ArrowRightIcon color="white" />
+                    </>
+                  )}
                 </button>
 
                 <p className="text-center text-xs pt-1" style={{ color: '#94a3b8' }}>
-                  No account yet?{' '}
-                  <button type="button" onClick={() => switchTab('register')} style={{ color: '#2b9348', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
-                    Create one
-                  </button>
+                  {!statusLoading && !hasAdmin ? (
+                    <>
+                      No account yet?{' '}
+                      <button type="button" onClick={() => switchTab('register')} style={{ color: '#2b9348', fontWeight: 600, background: 'none', border: 'none', cursor: 'pointer' }}>
+                        Create one
+                      </button>
+                    </>
+                  ) : (
+                    'Admin access only'
+                  )}
                 </p>
               </form>
             )}
 
-            {/* FORGOT PASSWORD FORM */}
             {tab === 'forgot' && (
               <div className="space-y-6">
                 <div>
@@ -288,9 +413,10 @@ export default function LoginPage() {
 
                 {resetError && (
                   <div className="p-3 rounded-lg text-sm flex items-center gap-2" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626' }}>
-                    <span>!</span> {resetError}
+                    <AlertIcon color="#dc2626" /> {resetError}
                   </div>
                 )}
+
                 {resetSuccess && (
                   <div className="p-3 rounded-lg text-sm" style={{ background: '#ddf0e8', border: '1px solid #7ab393', color: '#166534' }}>
                     <div className="font-semibold mb-1">{resetSuccess}</div>
@@ -309,17 +435,22 @@ export default function LoginPage() {
                       type="email"
                       placeholder="admin@corece.org"
                       value={resetEmail}
-                      onChange={e => setResetEmail(e.target.value)}
+                      onChange={(e) => setResetEmail(e.target.value)}
                       autoComplete="email"
                       style={{
-                        width: '100%', padding: '0.7rem 1rem', borderRadius: '8px',
-                        border: '1.5px solid #e2e8f0', background: '#f8fafc',
-                        color: '#0f172a', fontSize: '0.95rem', outline: 'none',
+                        width: '100%',
+                        padding: '0.7rem 1rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#f8fafc',
+                        color: '#0f172a',
+                        fontSize: '0.95rem',
+                        outline: 'none',
                         transition: 'border-color 0.2s',
                         fontFamily: 'DM Sans, sans-serif',
                       }}
-                      onFocus={e => e.target.style.borderColor = '#2b9348'}
-                      onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                      onFocus={(e) => { e.target.style.borderColor = '#2b9348'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                     />
                   </div>
 
@@ -337,7 +468,10 @@ export default function LoginPage() {
                     }}
                   >
                     {resetLoading ? (
-                      <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Generating code...</>
+                      <>
+                        <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        Generating code...
+                      </>
                     ) : 'Generate Reset Code'}
                   </button>
                 </form>
@@ -348,24 +482,29 @@ export default function LoginPage() {
                     { label: 'RESET CODE', key: 'code', type: 'text', placeholder: 'Enter 6-digit code', autoComplete: 'one-time-code' },
                     { label: 'NEW PASSWORD', key: 'password', type: 'password', placeholder: 'Minimum 8 characters', autoComplete: 'new-password' },
                     { label: 'CONFIRM PASSWORD', key: 'confirmPassword', type: 'password', placeholder: 'Repeat password', autoComplete: 'new-password' },
-                  ].map(field => (
+                  ].map((field) => (
                     <div key={field.key}>
                       <label className="block text-xs font-bold mb-1.5 tracking-widest" style={{ color: '#475569', fontFamily: 'JetBrains Mono', letterSpacing: '0.12em' }}>{field.label}</label>
                       <input
                         type={field.type}
                         placeholder={field.placeholder}
                         value={resetForm[field.key]}
-                        onChange={e => setResetForm({ ...resetForm, [field.key]: e.target.value })}
+                        onChange={(e) => setResetForm({ ...resetForm, [field.key]: e.target.value })}
                         autoComplete={field.autoComplete}
                         style={{
-                          width: '100%', padding: '0.7rem 1rem', borderRadius: '8px',
-                          border: '1.5px solid #e2e8f0', background: '#f8fafc',
-                          color: '#0f172a', fontSize: '0.95rem', outline: 'none',
+                          width: '100%',
+                          padding: '0.7rem 1rem',
+                          borderRadius: '8px',
+                          border: '1.5px solid #e2e8f0',
+                          background: '#f8fafc',
+                          color: '#0f172a',
+                          fontSize: '0.95rem',
+                          outline: 'none',
                           transition: 'border-color 0.2s',
                           fontFamily: 'DM Sans, sans-serif',
                         }}
-                        onFocus={e => e.target.style.borderColor = '#2b9348'}
-                        onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                        onFocus={(e) => { e.target.style.borderColor = '#2b9348'; }}
+                        onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                       />
                     </div>
                   ))}
@@ -384,7 +523,10 @@ export default function LoginPage() {
                     }}
                   >
                     {savingReset ? (
-                      <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Resetting password...</>
+                      <>
+                        <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                        Resetting password...
+                      </>
                     ) : 'Reset Password'}
                   </button>
                 </form>
@@ -398,63 +540,84 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* REGISTER FORM */}
-            {tab === 'register' && (
+            {!hasAdmin && tab === 'register' && (
               <form onSubmit={handleRegister} className="space-y-4">
                 <div>
-                  <p className="text-sm mb-5" style={{ color: '#64748b' }}>Create your admin account. You'll need the admin secret key.</p>
+                  <p className="text-sm mb-5" style={{ color: '#64748b' }}>Create your admin account. You will need the admin secret key.</p>
                 </div>
 
                 {regError && (
                   <div className="p-3 rounded-lg text-sm flex items-center gap-2" style={{ background: '#fef2f2', border: '1px solid #fecaca', color: '#dc2626' }}>
-                    <span>⚠</span> {regError}
+                    <AlertIcon color="#dc2626" /> {regError}
                   </div>
                 )}
+
                 {regSuccess && (
                   <div className="p-3 rounded-lg text-sm flex items-center gap-2" style={{ background: '#ddf0e8', border: '1px solid #7ab393', color: '#2b9348' }}>
-                    <span>✓</span> {regSuccess}
+                    <CheckIcon color="#2b9348" /> {regSuccess}
                   </div>
                 )}
 
                 {[
                   { label: 'FULL NAME', key: 'name', type: 'text', placeholder: 'Dr. Jane Smith' },
                   { label: 'EMAIL ADDRESS', key: 'email', type: 'email', placeholder: 'jane@corece.org' },
-                ].map(f => (
-                  <div key={f.key}>
-                    <label className="block text-xs font-bold mb-1.5" style={{ color: '#475569', fontFamily: 'JetBrains Mono', letterSpacing: '0.12em' }}>{f.label}</label>
+                ].map((field) => (
+                  <div key={field.key}>
+                    <label className="block text-xs font-bold mb-1.5" style={{ color: '#475569', fontFamily: 'JetBrains Mono', letterSpacing: '0.12em' }}>{field.label}</label>
                     <input
-                      type={f.type}
-                      placeholder={f.placeholder}
-                      value={regForm[f.key]}
-                      onChange={e => setRegForm({ ...regForm, [f.key]: e.target.value })}
-                      style={{ width: '100%', padding: '0.65rem 1rem', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', color: '#0f172a', fontSize: '0.92rem', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
-                      onFocus={e => e.target.style.borderColor = '#45b85f'}
-                      onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                      type={field.type}
+                      placeholder={field.placeholder}
+                      value={regForm[field.key]}
+                      onChange={(e) => setRegForm({ ...regForm, [field.key]: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 1rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#f8fafc',
+                        color: '#0f172a',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        fontFamily: 'DM Sans, sans-serif',
+                      }}
+                      onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                     />
                   </div>
                 ))}
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {[
                     { label: 'PASSWORD', key: 'password', placeholder: 'Min 8 chars' },
                     { label: 'CONFIRM PASSWORD', key: 'confirmPassword', placeholder: 'Repeat password' },
-                  ].map(f => (
-                    <div key={f.key}>
-                      <label className="block text-xs font-bold mb-1.5" style={{ color: '#475569', fontFamily: 'JetBrains Mono', letterSpacing: '0.1em' }}>{f.label}</label>
+                  ].map((field) => (
+                    <div key={field.key}>
+                      <label className="block text-xs font-bold mb-1.5" style={{ color: '#475569', fontFamily: 'JetBrains Mono', letterSpacing: '0.1em' }}>{field.label}</label>
                       <input
                         type={showPass ? 'text' : 'password'}
-                        placeholder={f.placeholder}
-                        value={regForm[f.key]}
-                        onChange={e => setRegForm({ ...regForm, [f.key]: e.target.value })}
-                        style={{ width: '100%', padding: '0.65rem 0.75rem', borderRadius: '8px', border: '1.5px solid #e2e8f0', background: '#f8fafc', color: '#0f172a', fontSize: '0.88rem', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
-                        onFocus={e => e.target.style.borderColor = '#45b85f'}
-                        onBlur={e => e.target.style.borderColor = '#e2e8f0'}
+                        placeholder={field.placeholder}
+                        value={regForm[field.key]}
+                        onChange={(e) => setRegForm({ ...regForm, [field.key]: e.target.value })}
+                        style={{
+                          width: '100%',
+                          padding: '0.65rem 0.75rem',
+                          borderRadius: '8px',
+                          border: '1.5px solid #e2e8f0',
+                          background: '#f8fafc',
+                          color: '#0f172a',
+                          fontSize: '0.88rem',
+                          outline: 'none',
+                          fontFamily: 'DM Sans, sans-serif',
+                        }}
+                        onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
+                        onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
                       />
                     </div>
                   ))}
                 </div>
+
                 <label className="flex items-center gap-2 cursor-pointer text-xs" style={{ color: '#64748b' }}>
-                  <input type="checkbox" checked={showPass} onChange={e => setShowPass(e.target.checked)} style={{ accentColor: '#45b85f' }} />
+                  <input type="checkbox" checked={showPass} onChange={(e) => setShowPass(e.target.checked)} style={{ accentColor: '#45b85f' }} />
                   Show passwords
                 </label>
 
@@ -467,17 +630,33 @@ export default function LoginPage() {
                       type={showSecret ? 'text' : 'password'}
                       placeholder="Enter the admin secret key"
                       value={regForm.secretKey}
-                      onChange={e => setRegForm({ ...regForm, secretKey: e.target.value })}
-                      style={{ width: '100%', padding: '0.65rem 2.5rem 0.65rem 1rem', borderRadius: '8px', border: '1.5px solid #fde68a', background: '#fffbeb', color: '#0f172a', fontSize: '0.92rem', outline: 'none', fontFamily: 'DM Sans, sans-serif' }}
-                      onFocus={e => e.target.style.borderColor = '#f59e0b'}
-                      onBlur={e => e.target.style.borderColor = '#fde68a'}
+                      onChange={(e) => setRegForm({ ...regForm, secretKey: e.target.value })}
+                      style={{
+                        width: '100%',
+                        padding: '0.65rem 2.5rem 0.65rem 1rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #fde68a',
+                        background: '#fffbeb',
+                        color: '#0f172a',
+                        fontSize: '0.92rem',
+                        outline: 'none',
+                        fontFamily: 'DM Sans, sans-serif',
+                      }}
+                      onFocus={(e) => { e.target.style.borderColor = '#f59e0b'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#fde68a'; }}
                     />
-                    <button type="button" onClick={() => setShowSecret(!showSecret)} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs" style={{ color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer' }}>
-                      {showSecret ? '🙈' : '👁'}
+                    <button
+                      type="button"
+                      onClick={() => setShowSecret(!showSecret)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                      style={{ color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer' }}
+                      aria-label={showSecret ? 'Hide secret key' : 'Show secret key'}
+                    >
+                      <EyeIcon open={!showSecret} color="#94a3b8" />
                     </button>
                   </div>
                   <p className="text-xs mt-1" style={{ color: '#f59e0b' }}>
-                     Default key: <code style={{ fontFamily: 'JetBrains Mono', background: '#fef9c3', padding: '1px 4px', borderRadius: '3px' }}>corece-admin-2024</code> — change in backend <code>.env</code>
+                   key: <code style={{ fontFamily: 'JetBrains Mono', background: '#fef9c3', padding: '1px 4px', borderRadius: '3px' }}>corece-admin-2024</code> <code></code>
                   </p>
                 </div>
 
@@ -495,8 +674,16 @@ export default function LoginPage() {
                   }}
                 >
                   {regLoading ? (
-                    <><span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" /> Creating account…</>
-                  ) : 'Create Admin Account →'}
+                    <>
+                      <span className="w-4 h-4 rounded-full border-2 border-white border-t-transparent animate-spin" />
+                      Creating account...
+                    </>
+                  ) : (
+                    <>
+                      <span>Create Admin Account</span>
+                      <ArrowRightIcon color="white" />
+                    </>
+                  )}
                 </button>
 
                 <p className="text-center text-xs" style={{ color: '#94a3b8' }}>
@@ -511,7 +698,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs mt-6" style={{ color: '#94a3b8' }}>
-          © {new Date().getFullYear()} Continuum Research Center
+          Copyright {new Date().getFullYear()} Continuum Research Center
         </p>
       </div>
     </div>

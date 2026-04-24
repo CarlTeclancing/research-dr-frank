@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import logoImg from '../assets/logo.PNG';
 
 const NAV = [
   { label: 'Overview', to: '/dashboard', exact: true, icon: 'home' },
-  { label: 'All Posts', to: '/dashboard/posts', exact: true, icon: 'posts' },
-  { label: 'New Post', to: '/dashboard/posts/new', exact: true, icon: '+' },
-  { label: 'Pages', to: '/dashboard/pages', exact: true, icon: 'pages' },
-  { label: 'Team', to: '/dashboard/team', exact: true, icon: 'team' },
-  { label: 'Researchers', to: '/dashboard/researchers', exact: true, icon: 'researchers' },
-  { label: 'Messages', to: '/dashboard/messages', exact: true, icon: 'messages' },
+  { label: 'All Posts', to: '/dashboard/posts', exact: true, icon: 'posts', permission: 'manage_posts' },
+  { label: 'New Post', to: '/dashboard/posts/new', exact: true, icon: '+', permission: 'manage_posts' },
+  { label: 'Staff', to: '/dashboard/admins', exact: true, icon: 'admins', permission: 'manage_staff' },
+  { label: 'Pages', to: '/dashboard/pages', exact: true, icon: 'pages', permission: 'manage_pages' },
+  { label: 'Team', to: '/dashboard/team', exact: true, icon: 'team', permission: 'manage_team' },
+  { label: 'Researchers', to: '/dashboard/researchers', exact: true, icon: 'researchers', permission: 'manage_researchers' },
+  { label: 'Messages', to: '/dashboard/messages', exact: true, icon: 'messages', permission: 'manage_messages' },
 ];
 
 const SidebarIcon = ({ type }) => {
@@ -37,6 +38,14 @@ const SidebarIcon = ({ type }) => {
         <path d="M7 3h7l4 4v14H7z" />
         <path d="M14 3v5h5" />
         <path d="M10 13h5" />
+      </svg>
+    ),
+    admins: (
+      <svg {...commonProps} aria-hidden="true">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+        <circle cx="9" cy="7" r="4" />
+        <path d="M19 8v6" />
+        <path d="M16 11h6" />
       </svg>
     ),
     pages: (
@@ -82,6 +91,7 @@ export default function DashboardLayout({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const isActive = (to, exact) => exact ? location.pathname === to : location.pathname.startsWith(to);
+  const allowedNav = NAV.filter((item) => !item.permission || user?.permissions?.[item.permission]);
   const handleLogout = () => {
     logout();
     navigate('/dashboard/login');
@@ -98,7 +108,7 @@ export default function DashboardLayout({ children }) {
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
           <p className="text-xs font-mono px-3 pt-3 pb-1 tracking-widest" style={{ color: '#94a3b8', letterSpacing: '0.15em' }}>MAIN MENU</p>
-          {NAV.map(item => (
+          {allowedNav.map(item => (
             <Link
               key={item.to}
               to={item.to}

@@ -31,7 +31,7 @@ export default function PostFormPage() {
       })
       .catch(() => { error('Failed to load post.'); navigate('/dashboard/posts'); })
       .finally(() => setLoadingPost(false));
-  }, [id]);
+  }, [error, id, isEdit, navigate]);
 
   const validate = () => {
     const e = {};
@@ -114,10 +114,10 @@ export default function PostFormPage() {
               <div className="card-flat p-6">
                 <div className="flex items-center justify-between mb-2">
                   <label className="label-light" style={{ margin: 0 }}>Content *</label>
-                  <span className="text-xs" style={{ color: '#94a3b8', fontFamily: 'JetBrains Mono' }}>HTML supported</span>
+                  <span className="text-xs" style={{ color: '#94a3b8', fontFamily: 'JetBrains Mono' }}></span>
                 </div>
                 <textarea className="textarea-light" rows={16} style={{ minHeight: '320px', fontFamily: 'JetBrains Mono', fontSize: '0.85rem', lineHeight: 1.7 }}
-                  placeholder="Write content here. HTML tags like <p>, <h2>, <ul>, <strong> are supported..." value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} />
+                  placeholder="Write content here..." value={form.content} onChange={e => setForm({ ...form, content: e.target.value })} />
                 {errors.content && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{errors.content}</p>}
               </div>
             </div>

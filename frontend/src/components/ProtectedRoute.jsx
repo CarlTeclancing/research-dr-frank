@@ -1,8 +1,8 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
-export default function ProtectedRoute({ children }) {
-  const { isAuthenticated, loading } = useAuth();
+export default function ProtectedRoute({ children, allowedPermissions }) {
+  const { isAuthenticated, loading, user } = useAuth();
   if (loading) return (
     <div className="min-h-screen flex items-center justify-center" style={{ background: '#f8fafc' }}>
       <div className="text-center">
@@ -11,5 +11,11 @@ export default function ProtectedRoute({ children }) {
       </div>
     </div>
   );
-  return isAuthenticated ? children : <Navigate to="/dashboard/login" replace />;
+  if (!isAuthenticated) {
+    return <Navigate to="/dashboard/login" replace />;
+  }
+  if (allowedPermissions && !allowedPermissions.every((permission) => Boolean(user?.permissions?.[permission]))) {
+    return <Navigate to="/dashboard" replace />;
+  }
+  return children;
 }

@@ -18,6 +18,7 @@ import PagesEditorPage   from './dashboard/PagesEditorPage';
 import TeamManagementPage from './dashboard/TeamManagementPage';
 import ResearcherManagementPage from './dashboard/ResearcherManagementPage';
 import MessagesPage from './dashboard/MessagesPage';
+import AdminManagementPage from './dashboard/AdminManagementPage';
 
 export default function App() {
   return (
@@ -37,13 +38,14 @@ export default function App() {
           <Route path="/dashboard/reset-password" element={<PasswordResetPage />} />
           <Route path="/dashboard/reset-password/:code" element={<PasswordResetPage />} />
           <Route path="/dashboard" element={<ProtectedRoute><DashboardHome /></ProtectedRoute>} />
-          <Route path="/dashboard/posts" element={<ProtectedRoute><PostsListPage /></ProtectedRoute>} />
-          <Route path="/dashboard/posts/new" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
-          <Route path="/dashboard/posts/edit/:id" element={<ProtectedRoute><PostFormPage /></ProtectedRoute>} />
-          <Route path="/dashboard/pages" element={<ProtectedRoute><PagesEditorPage /></ProtectedRoute>} />
-          <Route path="/dashboard/team" element={<ProtectedRoute><TeamManagementPage /></ProtectedRoute>} />
-          <Route path="/dashboard/researchers" element={<ProtectedRoute><ResearcherManagementPage /></ProtectedRoute>} />
-          <Route path="/dashboard/messages" element={<ProtectedRoute><MessagesPage /></ProtectedRoute>} />
+          <Route path="/dashboard/posts" element={<ProtectedRoute allowedPermissions={['manage_posts']}><PostsListPage /></ProtectedRoute>} />
+          <Route path="/dashboard/posts/new" element={<ProtectedRoute allowedPermissions={['manage_posts']}><PostFormPage /></ProtectedRoute>} />
+          <Route path="/dashboard/posts/edit/:id" element={<ProtectedRoute allowedPermissions={['manage_posts']}><PostFormPage /></ProtectedRoute>} />
+          <Route path="/dashboard/admins" element={<ProtectedRoute allowedPermissions={['manage_staff']}><AdminManagementPage /></ProtectedRoute>} />
+          <Route path="/dashboard/pages" element={<ProtectedRoute allowedPermissions={['manage_pages']}><PagesEditorPage /></ProtectedRoute>} />
+          <Route path="/dashboard/team" element={<ProtectedRoute allowedPermissions={['manage_team']}><TeamManagementPage /></ProtectedRoute>} />
+          <Route path="/dashboard/researchers" element={<ProtectedRoute allowedPermissions={['manage_researchers']}><ResearcherManagementPage /></ProtectedRoute>} />
+          <Route path="/dashboard/messages" element={<ProtectedRoute allowedPermissions={['manage_messages']}><MessagesPage /></ProtectedRoute>} />
           <Route path="/dashboard/*" element={<Navigate to="/dashboard" replace />} />
           <Route path="*" element={<NotFound />} />
         </Routes>

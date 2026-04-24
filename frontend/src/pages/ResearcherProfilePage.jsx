@@ -65,6 +65,21 @@ export default function ResearcherProfilePage() {
         <div className="dot-bg absolute inset-0 opacity-30" />
 
         <div className="relative z-10 max-w-6xl mx-auto px-6">
+          <button
+            type="button"
+            onClick={() => navigate('/researchers')}
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 mb-8 text-sm font-semibold transition-all hover:-translate-y-0.5"
+            style={{
+              background: 'rgba(255,255,255,0.92)',
+              color: '#176534',
+              border: '1px solid rgba(255,255,255,0.7)',
+              boxShadow: '0 12px 28px rgba(0,0,0,0.12)',
+            }}
+          >
+            <span aria-hidden="true">←</span>
+            <span>Back to Researchers</span>
+          </button>
+
           <div className="grid md:grid-cols-3 gap-8 items-start">
             {/* Profile Image */}
             <div className="flex justify-center md:justify-start">
