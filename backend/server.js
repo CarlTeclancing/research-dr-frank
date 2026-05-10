@@ -14,65 +14,85 @@ const researchersRoutes = require('./routes/researchers');
 const teamRoutes = require('./routes/team');
 const contactRoutes = require('./routes/contact');
 
-const app = express();
 const PORT = process.env.PORT || 5000;
-
-// Ensure uploads directory exists
 const uploadsDir = path.join(__dirname, process.env.UPLOAD_PATH || 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
+let startupPromise;
+
+function createApp() {
+  const app = express();
+
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+
+  app.use(cors({
+    origin: process.env.FRONTEND_URL || '*',
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }));
+
+  app.use(express.json({ limit: '50mb' }));
+  app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+  app.use('/uploads', express.static(uploadsDir));
+
+  app.use('/api/auth', authRoutes);
+  app.use('/api/posts', postsRoutes);
+  app.use('/api/pages', pagesRoutes);
+  app.use('/api/upload', uploadRoutes);
+  app.use('/api/cv-upload', cvUploadRoutes);
+  app.use('/api/researchers', researchersRoutes);
+  app.use('/api/team', teamRoutes);
+  app.use('/api/contact', contactRoutes);
+
+  app.get('/api/health', (req, res) => {
+    res.json({ success: true, message: 'CoReCe API is running.', timestamp: new Date().toISOString() });
+  });
+
+  app.use((req, res) => {
+    res.status(404).json({ success: false, message: 'Endpoint not found.' });
+  });
+
+  app.use((err, req, res, next) => {
+    console.error('Unhandled error:', err);
+    if (err.message && err.message.includes('Only image files')) {
+      return res.status(400).json({ success: false, message: err.message });
+    }
+    res.status(500).json({ success: false, message: 'Internal server error.' });
+  });
+
+  return app;
 }
 
-// Middleware
-app.use(cors({
-  origin: process.env.FRONTEND_URL || '*',
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-}));
+const app = createApp();
 
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-
-// Serve uploaded files
-app.use('/uploads', express.static(uploadsDir));
-
-// API Routes
-app.use('/api/auth', authRoutes);
-app.use('/api/posts', postsRoutes);
-app.use('/api/pages', pagesRoutes);
-app.use('/api/upload', uploadRoutes);
-app.use('/api/cv-upload', cvUploadRoutes);
-app.use('/api/researchers', researchersRoutes);
-app.use('/api/team', teamRoutes);
-app.use('/api/contact', contactRoutes);
-
-// Health check
-app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: 'CoReCe API is running.', timestamp: new Date().toISOString() });
-});
-
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ success: false, message: 'Endpoint not found.' });
-});
-
-// Global error handler
-app.use((err, req, res, next) => {
-  console.error('Unhandled error:', err);
-  if (err.message && err.message.includes('Only image files')) {
-    return res.status(400).json({ success: false, message: err.message });
+async function initializeApp() {
+  if (!startupPromise) {
+    startupPromise = (async () => {
+      await testConnection();
+      await ensureAuthRoles();
+    })();
   }
-  res.status(500).json({ success: false, message: 'Internal server error.' });
-});
 
-// Start server
+  return startupPromise;
+}
+
 async function start() {
-  await testConnection();
-  await ensureAuthRoles();
-  app.listen(PORT, () => {
-    console.log(` CoReCe API running at http://localhost:${PORT}`);
-    console.log(` Uploads served at http://localhost:${PORT}/uploads`);
+  await initializeApp();
+  return new Promise((resolve) => {
+    const server = app.listen(PORT, () => {
+      console.log(` CoReCe API running at http://localhost:${PORT}`);
+      console.log(` Uploads served at http://localhost:${PORT}/uploads`);
+      resolve(server);
+    });
   });
 }
 
-start();
+if (require.main === module) {
+  start().catch((error) => {
+    console.error('Failed to start CoReCe API:', error);
+    process.exit(1);
+  });
+}
+
+module.exports = { app, start, initializeApp };

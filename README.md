@@ -254,6 +254,39 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 
 ---
 
+## Vercel Deployment
+
+This repo can be deployed to Vercel from the repository root:
+
+- The React frontend is built from `frontend/`
+- The Express backend is exposed as a serverless function through `api/index.js`
+- All frontend routes are rewritten to the built SPA, and all `/api/*` requests stay on the same Vercel domain
+
+### Environment Variables
+
+Set these in your Vercel project before the first production deploy:
+
+```env
+VITE_API_URL=https://your-vercel-domain.vercel.app/api
+FRONTEND_URL=https://your-vercel-domain.vercel.app
+DB_HOST=your-db-host
+DB_USER=your-db-user
+DB_PASSWORD=your-db-password
+DB_NAME=your-db-name
+JWT_SECRET=your-long-random-secret
+JWT_EXPIRES_IN=7d
+UPLOAD_PATH=uploads
+ADMIN_SECRET_KEY=your-admin-secret
+```
+
+### Important Limitation
+
+The current upload system stores files on the local filesystem using Multer. That works in local development, but Vercel serverless storage is ephemeral, so uploaded files will not persist reliably between invocations or deployments.
+
+For production on Vercel, move uploads to persistent object storage such as Vercel Blob, Cloudinary, AWS S3, or Supabase Storage.
+
+---
+
 ## Color System
 
 | Token | Hex | Usage |
