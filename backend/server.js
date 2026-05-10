@@ -30,6 +30,11 @@ function ensureUploadsDir() {
   }
 }
 
+function mountApiRoute(app, routePath, handler) {
+  app.use(routePath, handler);
+  app.use(`/api${routePath}`, handler);
+}
+
 function createApp() {
   const app = express();
   const hasUploadsDir = ensureUploadsDir();
@@ -47,18 +52,21 @@ function createApp() {
     app.use('/uploads', express.static(uploadsDir));
   }
 
-  app.use('/api/auth', authRoutes);
-  app.use('/api/posts', postsRoutes);
-  app.use('/api/pages', pagesRoutes);
-  app.use('/api/upload', uploadRoutes);
-  app.use('/api/cv-upload', cvUploadRoutes);
-  app.use('/api/researchers', researchersRoutes);
-  app.use('/api/team', teamRoutes);
-  app.use('/api/contact', contactRoutes);
+  mountApiRoute(app, '/auth', authRoutes);
+  mountApiRoute(app, '/posts', postsRoutes);
+  mountApiRoute(app, '/pages', pagesRoutes);
+  mountApiRoute(app, '/upload', uploadRoutes);
+  mountApiRoute(app, '/cv-upload', cvUploadRoutes);
+  mountApiRoute(app, '/researchers', researchersRoutes);
+  mountApiRoute(app, '/team', teamRoutes);
+  mountApiRoute(app, '/contact', contactRoutes);
 
-  app.get('/api/health', (req, res) => {
+  const healthHandler = (req, res) => {
     res.json({ success: true, message: 'CoReCe API is running.', timestamp: new Date().toISOString() });
-  });
+  };
+
+  app.get('/health', healthHandler);
+  app.get('/api/health', healthHandler);
 
   app.use((req, res) => {
     res.status(404).json({ success: false, message: 'Endpoint not found.' });
