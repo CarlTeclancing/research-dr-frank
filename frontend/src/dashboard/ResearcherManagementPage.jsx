@@ -308,7 +308,7 @@ export default function ResearcherManagementPage() {
                 className="w-full px-3 py-2 border rounded-lg"
                 style={{ borderColor: '#e2e8f0' }}
               />
-              {formData.image && <img src={formData.image} alt="Preview" className="mt-3 w-24 h-24 rounded-full object-cover border-4 border-white shadow" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
+              {formData.image && <img src={getImageUrl(formData.image)} alt="Preview" className="mt-3 w-24 h-24 rounded-full object-cover border-4 border-white shadow" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
             </div>
 
             <div>
@@ -437,7 +437,7 @@ export default function ResearcherManagementPage() {
                   <p style={{ color: '#2b9348' }}>{researcher.title}</p>
                   {researcher.specialization && <p className="text-sm" style={{ color: '#94a3b8' }}>{researcher.specialization}</p>}
                 </div>
-                {researcher.image && <img src={researcher.image} alt={researcher.name} className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
+                {researcher.image && <img src={getImageUrl(researcher.image)} alt={researcher.name} className="w-16 h-16 rounded-full object-cover border-2 border-white shadow-sm flex-shrink-0" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
               </div>
               <div className="flex gap-2 flex-wrap">
                 <button

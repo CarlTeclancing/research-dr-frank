@@ -57,6 +57,7 @@ export default function ResearcherProfilePage() {
     ? researcher.contributions
     : (researcher.contributions ? JSON.parse(researcher.contributions) : []);
   const cvUrl = getImageUrl(researcher.cv_url);
+  const imageUrl = getImageUrl(researcher.image);
 
   return (
     <PublicLayout>
@@ -86,7 +87,7 @@ export default function ResearcherProfilePage() {
               {researcher.image ? (
                 <div className="w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 rounded-full p-1.5 shadow-xl" style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}>
                   <img
-                    src={researcher.image}
+                    src={imageUrl}
                     alt={researcher.name}
                     className="w-full h-full rounded-full object-cover border-4 border-white"
                   />

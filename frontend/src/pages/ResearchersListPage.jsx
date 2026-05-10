@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout';
-import api from '../utils/api';
+import api, { getImageUrl } from '../utils/api';
 
 export default function ResearchersListPage() {
   const [researchers, setResearchers] = useState([]);
@@ -55,7 +55,7 @@ export default function ResearchersListPage() {
                   {researcher.image ? (
                     <div className="mx-auto mb-5 w-32 h-32 sm:w-36 sm:h-36 rounded-full p-1 transition-transform group-hover:scale-105" style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}>
                       <img
-                        src={researcher.image}
+                        src={getImageUrl(researcher.image)}
                         alt={researcher.name}
                         className="w-full h-full object-cover rounded-full border-4 border-white"
                       />
