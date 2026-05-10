@@ -1,6 +1,6 @@
-const { app, initializeApp } = require('../backend/server');
+const backendApp = require('../backend/server');
 
 module.exports = async (req, res) => {
-  await initializeApp();
-  return app(req, res);
+  await backendApp.initializeApp();
+  return backendApp(req, res);
 };

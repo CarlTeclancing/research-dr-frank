@@ -106,4 +106,8 @@ if (require.main === module) {
   });
 }
 
-module.exports = { app, start, initializeApp };
+app.app = app;
+app.start = start;
+app.initializeApp = initializeApp;
+
+module.exports = app;
