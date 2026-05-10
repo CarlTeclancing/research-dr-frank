@@ -5,6 +5,13 @@ const uploadFile = (req, res) => {
     return res.status(400).json({ success: false, message: 'No file uploaded.' });
   }
 
+  if (!req.file.filename) {
+    return res.status(503).json({
+      success: false,
+      message: 'File uploads are not configured for persistent storage in this deployment.',
+    });
+  }
+
   const fileUrl = `/uploads/${req.file.filename}`;
 
   res.json({
