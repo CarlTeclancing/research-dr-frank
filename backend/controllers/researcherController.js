@@ -1,12 +1,34 @@
 const { pool } = require('../config/db');
+const path = require('path');
+
+const MAX_CV_NAME_LENGTH = 255;
+
+const trimToLength = (value, maxLength) => {
+  if (!value || value.length <= maxLength) return value || null;
+  return value.slice(0, maxLength);
+};
+
+const truncateFilenamePreservingExtension = (filename, maxLength = MAX_CV_NAME_LENGTH) => {
+  if (!filename) return null;
+  if (filename.length <= maxLength) return filename;
+
+  const ext = path.extname(filename);
+  const name = path.basename(filename, ext);
+
+  if (!ext || ext.length >= maxLength) {
+    return trimToLength(filename, maxLength);
+  }
+
+  return `${name.slice(0, maxLength - ext.length)}${ext}`;
+};
 
 const getCvDisplayName = (cvUrl, cvName) => {
-  if (cvName) return cvName;
+  if (cvName) return truncateFilenamePreservingExtension(cvName);
   if (!cvUrl) return null;
 
   const savedName = cvUrl.split('/').pop();
   const displayName = savedName.replace(/^\d+-\d+-/, '');
-  return displayName === savedName ? null : displayName || null;
+  return displayName === savedName ? null : truncateFilenamePreservingExtension(displayName);
 };
 
 // Get all researchers
