@@ -27,6 +27,9 @@ const pool = mysql.createPool({
 });
 
 async function ensureAuthRoles() {
+  const bootstrapSuperAdminEmail = (process.env.BOOTSTRAP_SUPER_ADMIN_EMAIL || 'admin@corece.org')
+    .trim()
+    .toLowerCase();
   const migrationSteps = [
     {
       label: 'enforce supported user role enum',
@@ -60,6 +63,15 @@ async function ensureAuthRoles() {
     {
       label: 'ensure permissions column exists',
       query: 'ALTER TABLE users ADD COLUMN IF NOT EXISTS permissions JSON NULL',
+    },
+    {
+      label: 'promote bootstrap email to super admin',
+      query: `
+        UPDATE users
+        SET role = 'super_admin'
+        WHERE LOWER(email) = ?
+      `,
+      params: [bootstrapSuperAdminEmail],
     },
     {
       label: 'promote first admin/editor to admin when none exists',
@@ -115,7 +127,7 @@ async function ensureAuthRoles() {
 
   for (const step of migrationSteps) {
     try {
-      await pool.query(step.query);
+      await pool.query(step.query, step.params || []);
     } catch (err) {
       console.warn(`Auth bootstrap skipped at step "${step.label}":`, err.message);
     }
