@@ -6,6 +6,7 @@ const {
   login,
   register,
   createAdmin,
+  updateAdmin,
   getMe,
   changePassword,
   forgotPassword,
@@ -21,6 +22,7 @@ router.post('/forgot-password', forgotPassword);
 router.post('/reset-password', resetPassword);
 router.get('/admins', authMiddleware, authorizePermissions('manage_staff'), listAdmins);
 router.post('/admins', authMiddleware, authorizePermissions('manage_staff'), createAdmin);
+router.put('/admins/:id', authMiddleware, authorizePermissions('manage_staff'), updateAdmin);
 router.get('/me', authMiddleware, getMe);
 router.put('/change-password', authMiddleware, changePassword);
 

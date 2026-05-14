@@ -3,6 +3,16 @@ import api from '../utils/api';
 import { AuthContext } from './auth-context';
 
 const ROLE_PERMISSION_PRESETS = {
+  super_admin: {
+    manage_staff: true,
+    manage_pages: true,
+    manage_team: true,
+    manage_researchers: true,
+    manage_messages: true,
+    manage_posts: true,
+    delete_posts: true,
+    upload_files: true,
+  },
   admin: {
     manage_staff: true,
     manage_pages: true,

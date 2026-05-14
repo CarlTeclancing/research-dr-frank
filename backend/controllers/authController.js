@@ -19,8 +19,22 @@ const DEFAULT_PERMISSIONS = {
   upload_files: false,
 };
 
+const SUPER_ADMIN_PRESET = {
+  ...DEFAULT_PERMISSIONS,
+  manage_staff: true,
+  manage_pages: true,
+  manage_team: true,
+  manage_researchers: true,
+  manage_messages: true,
+  manage_posts: true,
+  delete_posts: true,
+  upload_files: true,
+};
+
 const ADMIN_PRESET = {
   ...DEFAULT_PERMISSIONS,
+  manage_staff: true,
+  manage_pages: true,
   manage_team: true,
   manage_researchers: true,
   manage_messages: true,
@@ -33,6 +47,46 @@ const EDITOR_PRESET = {
   ...DEFAULT_PERMISSIONS,
   manage_posts: true,
   upload_files: true,
+};
+
+const STAFF_ROLES = ['super_admin', 'admin', 'editor'];
+
+const getRolePreset = (role) => {
+  if (role === 'super_admin') return SUPER_ADMIN_PRESET;
+  if (role === 'admin') return ADMIN_PRESET;
+  return EDITOR_PRESET;
+};
+
+const buildPermissionsForRole = (role, permissions) => {
+  const requestedPermissions = normalizePermissions(permissions);
+
+  if (role === 'super_admin') {
+    return { ...SUPER_ADMIN_PRESET, ...requestedPermissions, manage_staff: true, manage_pages: true };
+  }
+
+  if (role === 'admin') {
+    return {
+      ...ADMIN_PRESET,
+      ...requestedPermissions,
+      manage_staff: Boolean(requestedPermissions.manage_staff),
+      manage_pages: Boolean(requestedPermissions.manage_pages),
+    };
+  }
+
+  return {
+    ...EDITOR_PRESET,
+    ...requestedPermissions,
+    manage_staff: false,
+    manage_pages: false,
+  };
+};
+
+const ensureCanManageRole = (actor, targetRole) => {
+  if (targetRole === 'super_admin' && actor?.role !== 'super_admin') {
+    return 'Only a super admin can assign the super admin role.';
+  }
+
+  return null;
 };
 
 const normalizePermissions = (value) => {
@@ -58,7 +112,7 @@ const formatUser = (user) => ({
 const getSetupStatus = async (req, res) => {
   try {
     const [rows] = await pool.query(
-      "SELECT COUNT(*) AS adminCount FROM users WHERE role IN ('admin', 'editor')"
+      "SELECT COUNT(*) AS adminCount FROM users WHERE role IN ('super_admin', 'admin', 'editor')"
     );
     const adminCount = Number(rows[0]?.adminCount || 0);
 
@@ -75,7 +129,7 @@ const getSetupStatus = async (req, res) => {
 const listAdmins = async (req, res) => {
   try {
     const [rows] = await pool.query(
-      "SELECT id, name, email, role, permissions, created_at FROM users WHERE role IN ('admin', 'editor') ORDER BY created_at ASC"
+      "SELECT id, name, email, role, permissions, created_at FROM users WHERE role IN ('super_admin', 'admin', 'editor') ORDER BY created_at ASC"
     );
     res.json({ success: true, admins: rows.map(formatUser) });
   } catch (err) {
@@ -121,7 +175,7 @@ const register = async (req, res) => {
   if (!/\S+@\S+\.\S+/.test(email))
     return res.status(400).json({ success: false, message: 'Invalid email address.' });
   try {
-    const [admins] = await pool.query("SELECT id FROM users WHERE role IN ('admin', 'editor') LIMIT 1");
+    const [admins] = await pool.query("SELECT id FROM users WHERE role IN ('super_admin', 'admin', 'editor') LIMIT 1");
     if (admins.length > 0)
       return res.status(403).json({ success: false, message: 'Admin registration is closed. Sign in or reset your password.' });
 
@@ -129,23 +183,13 @@ const register = async (req, res) => {
     if (existing.length > 0)
       return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
     const hashed = await bcrypt.hash(password, 12);
-    const permissions = {
-      ...DEFAULT_PERMISSIONS,
-      manage_staff: true,
-      manage_pages: true,
-      manage_team: true,
-      manage_researchers: true,
-      manage_messages: true,
-      manage_posts: true,
-      delete_posts: true,
-      upload_files: true,
-    };
+    const permissions = { ...SUPER_ADMIN_PRESET };
     const [result] = await pool.query(
       'INSERT INTO users (name, email, password, role, permissions) VALUES (?, ?, ?, ?, ?)',
-      [name.trim(), email.trim().toLowerCase(), hashed, 'admin', JSON.stringify(permissions)]
+      [name.trim(), email.trim().toLowerCase(), hashed, 'super_admin', JSON.stringify(permissions)]
     );
     const token = jwt.sign(
-      { id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'admin' },
+      { id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'super_admin' },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
@@ -153,7 +197,7 @@ const register = async (req, res) => {
       success: true,
       message: 'Account created successfully.',
       token,
-      user: formatUser({ id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'admin', permissions }),
+      user: formatUser({ id: result.insertId, email: email.trim().toLowerCase(), name: name.trim(), role: 'super_admin', permissions }),
     });
   } catch (err) {
     console.error('Register error:', err);
@@ -176,8 +220,12 @@ const createAdmin = async (req, res) => {
   if (!/\S+@\S+\.\S+/.test(email)) {
     return res.status(400).json({ success: false, message: 'Invalid email address.' });
   }
-  if (!['admin', 'editor'].includes(role)) {
+  if (!STAFF_ROLES.includes(role)) {
     return res.status(400).json({ success: false, message: 'Please choose a valid role.' });
+  }
+  const roleAccessError = ensureCanManageRole(req.user, role);
+  if (roleAccessError) {
+    return res.status(403).json({ success: false, message: roleAccessError });
   }
 
   try {
@@ -188,13 +236,7 @@ const createAdmin = async (req, res) => {
     }
 
     const hashed = await bcrypt.hash(password, 12);
-    const basePermissions = role === 'admin' ? ADMIN_PRESET : EDITOR_PRESET;
-    const normalizedPermissions = {
-      ...basePermissions,
-      ...normalizePermissions(permissions),
-      manage_staff: false,
-      manage_pages: role === 'admin' ? Boolean(normalizePermissions(permissions).manage_pages) : false,
-    };
+    const normalizedPermissions = buildPermissionsForRole(role, permissions);
     const [result] = await pool.query(
       'INSERT INTO users (name, email, password, role, permissions) VALUES (?, ?, ?, ?, ?)',
       [name.trim(), normalizedEmail, hashed, role, JSON.stringify(normalizedPermissions)]
@@ -207,6 +249,89 @@ const createAdmin = async (req, res) => {
     });
   } catch (err) {
     console.error('Create admin error:', err);
+    res.status(500).json({ success: false, message: 'Server error.' });
+  }
+};
+
+const updateAdmin = async (req, res) => {
+  const { id } = req.params;
+  const { name, email, password, role, permissions } = req.body;
+
+  if (!req.user || !req.user.permissions?.manage_staff) {
+    return res.status(403).json({ success: false, message: 'You do not have permission to manage staff accounts.' });
+  }
+  if (!name || !email || !role) {
+    return res.status(400).json({ success: false, message: 'Name, email, and role are required.' });
+  }
+  if (password && password.length < 8) {
+    return res.status(400).json({ success: false, message: 'Password must be at least 8 characters.' });
+  }
+  if (!/\S+@\S+\.\S+/.test(email)) {
+    return res.status(400).json({ success: false, message: 'Invalid email address.' });
+  }
+  if (!STAFF_ROLES.includes(role)) {
+    return res.status(400).json({ success: false, message: 'Please choose a valid role.' });
+  }
+
+  const roleAccessError = ensureCanManageRole(req.user, role);
+  if (roleAccessError) {
+    return res.status(403).json({ success: false, message: roleAccessError });
+  }
+
+  try {
+    const userId = Number(id);
+    const [rows] = await pool.query('SELECT id, role FROM users WHERE id = ? LIMIT 1', [userId]);
+
+    if (rows.length === 0) {
+      return res.status(404).json({ success: false, message: 'Staff account not found.' });
+    }
+
+    const existingUser = rows[0];
+
+    if (existingUser.role === 'super_admin' && req.user.role !== 'super_admin') {
+      return res.status(403).json({ success: false, message: 'Only a super admin can edit another super admin.' });
+    }
+
+    if (existingUser.role === 'super_admin' && role !== 'super_admin') {
+      const [counts] = await pool.query("SELECT COUNT(*) AS total FROM users WHERE role = 'super_admin'");
+      if (Number(counts[0]?.total || 0) <= 1) {
+        return res.status(400).json({ success: false, message: 'At least one super admin account must remain.' });
+      }
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+    const [duplicates] = await pool.query('SELECT id FROM users WHERE email = ? AND id <> ?', [normalizedEmail, userId]);
+    if (duplicates.length > 0) {
+      return res.status(409).json({ success: false, message: 'An account with this email already exists.' });
+    }
+
+    const normalizedPermissions = buildPermissionsForRole(role, permissions);
+
+    if (password) {
+      const hashed = await bcrypt.hash(password, 12);
+      await pool.query(
+        'UPDATE users SET name = ?, email = ?, password = ?, role = ?, permissions = ? WHERE id = ?',
+        [name.trim(), normalizedEmail, hashed, role, JSON.stringify(normalizedPermissions), userId]
+      );
+    } else {
+      await pool.query(
+        'UPDATE users SET name = ?, email = ?, role = ?, permissions = ? WHERE id = ?',
+        [name.trim(), normalizedEmail, role, JSON.stringify(normalizedPermissions), userId]
+      );
+    }
+
+    const [updatedRows] = await pool.query(
+      'SELECT id, name, email, role, permissions, created_at FROM users WHERE id = ? LIMIT 1',
+      [userId]
+    );
+
+    res.json({
+      success: true,
+      message: 'Staff account updated successfully.',
+      admin: formatUser(updatedRows[0]),
+    });
+  } catch (err) {
+    console.error('Update admin error:', err);
     res.status(500).json({ success: false, message: 'Server error.' });
   }
 };
@@ -323,6 +448,7 @@ module.exports = {
   login,
   register,
   createAdmin,
+  updateAdmin,
   getMe,
   changePassword,
   forgotPassword,

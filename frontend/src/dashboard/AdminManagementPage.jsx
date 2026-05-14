@@ -3,11 +3,22 @@ import DashboardLayout from './DashboardLayout';
 import Toast from '../components/Toast';
 import { useToast } from '../hooks/useToast';
 import api from '../utils/api';
+import { useAuth } from '../context/useAuth';
 
 const ROLE_DEFAULTS = {
+  super_admin: {
+    manage_staff: true,
+    manage_pages: true,
+    manage_team: true,
+    manage_researchers: true,
+    manage_messages: true,
+    manage_posts: true,
+    delete_posts: true,
+    upload_files: true,
+  },
   admin: {
-    manage_staff: false,
-    manage_pages: false,
+    manage_staff: true,
+    manage_pages: true,
     manage_team: true,
     manage_researchers: true,
     manage_messages: true,
@@ -27,51 +38,122 @@ const ROLE_DEFAULTS = {
   },
 };
 
+const PERMISSION_FIELDS = [
+  ['manage_staff', 'Manage staff'],
+  ['manage_posts', 'Manage posts'],
+  ['delete_posts', 'Delete posts'],
+  ['upload_files', 'Upload files'],
+  ['manage_team', 'Manage team'],
+  ['manage_researchers', 'Manage researchers'],
+  ['manage_messages', 'Manage messages'],
+  ['manage_pages', 'Manage pages'],
+];
+
+const createEmptyForm = () => ({
+  name: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  role: 'editor',
+  permissions: { ...ROLE_DEFAULTS.editor },
+});
+
+const normalizePermissionsForRole = (role, permissions) => {
+  const basePermissions = { ...ROLE_DEFAULTS[role], ...permissions };
+
+  if (role === 'super_admin') {
+    return { ...basePermissions, manage_staff: true, manage_pages: true };
+  }
+
+  if (role === 'editor') {
+    return { ...basePermissions, manage_staff: false, manage_pages: false };
+  }
+
+  return basePermissions;
+};
+
+const createEditForm = (admin) => ({
+  id: admin.id,
+  name: admin.name || '',
+  email: admin.email || '',
+  password: '',
+  confirmPassword: '',
+  role: admin.role || 'editor',
+  permissions: normalizePermissionsForRole(admin.role || 'editor', admin.permissions || {}),
+});
+
 export default function AdminManagementPage() {
+  const { user } = useAuth();
   const { toasts, success, error } = useToast();
   const [admins, setAdmins] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [form, setForm] = useState({
-    name: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    role: 'editor',
-    permissions: { ...ROLE_DEFAULTS.editor },
-  });
+  const [updating, setUpdating] = useState(false);
+  const [form, setForm] = useState(createEmptyForm());
+  const [editForm, setEditForm] = useState(null);
   const [errors, setErrors] = useState({});
+  const [editErrors, setEditErrors] = useState({});
+
+  const canAssignSuperAdmin = user?.role === 'super_admin';
+
+  const loadAdmins = async () => {
+    const res = await api.get('/auth/admins');
+    setAdmins(res.data.admins || []);
+  };
 
   useEffect(() => {
-    const loadAdmins = async () => {
+    const run = async () => {
       try {
-        const res = await api.get('/auth/admins');
-        setAdmins(res.data.admins || []);
+        await loadAdmins();
       } catch {
-        error('Failed to load admins.');
+        error('Failed to load staff accounts.');
       } finally {
         setLoading(false);
       }
     };
 
-    loadAdmins();
+    run();
   }, [error]);
 
-  const validate = () => {
+  const validate = (values, mode = 'create') => {
     const nextErrors = {};
-    if (!form.name.trim()) nextErrors.name = 'Name is required.';
-    if (!form.email.trim()) nextErrors.email = 'Email is required.';
-    if (!/\S+@\S+\.\S+/.test(form.email)) nextErrors.email = 'Enter a valid email address.';
-    if (!form.password) nextErrors.password = 'Password is required.';
-    if (form.password.length < 8) nextErrors.password = 'Password must be at least 8 characters.';
-    if (form.password !== form.confirmPassword) nextErrors.confirmPassword = 'Passwords do not match.';
-    if (!form.role) nextErrors.role = 'Role is required.';
+
+    if (!values.name.trim()) nextErrors.name = 'Name is required.';
+    if (!values.email.trim()) nextErrors.email = 'Email is required.';
+    if (!/\S+@\S+\.\S+/.test(values.email)) nextErrors.email = 'Enter a valid email address.';
+    if (!values.role) nextErrors.role = 'Role is required.';
+
+    if (mode === 'create' || values.password) {
+      if (!values.password) nextErrors.password = 'Password is required.';
+      if (values.password && values.password.length < 8) nextErrors.password = 'Password must be at least 8 characters.';
+      if (values.password !== values.confirmPassword) nextErrors.confirmPassword = 'Passwords do not match.';
+    }
+
     return nextErrors;
+  };
+
+  const handleRoleChange = (setter, values, nextRole) => {
+    setter({
+      ...values,
+      role: nextRole,
+      permissions: normalizePermissionsForRole(nextRole, ROLE_DEFAULTS[nextRole]),
+    });
+  };
+
+  const handlePermissionToggle = (setter, values, key, checked) => {
+    setter({
+      ...values,
+      permissions: normalizePermissionsForRole(values.role, {
+        ...values.permissions,
+        [key]: checked,
+      }),
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const nextErrors = validate();
+    const nextErrors = validate(form, 'create');
+
     if (Object.keys(nextErrors).length) {
       setErrors(nextErrors);
       return;
@@ -89,29 +171,92 @@ export default function AdminManagementPage() {
         permissions: form.permissions,
       });
       success('New staff account created successfully.');
-      setForm({ name: '', email: '', password: '', confirmPassword: '', role: 'editor', permissions: { ...ROLE_DEFAULTS.editor } });
-      const res = await api.get('/auth/admins');
-      setAdmins(res.data.admins || []);
+      setForm(createEmptyForm());
+      await loadAdmins();
     } catch (err) {
-      error(err.response?.data?.message || 'Failed to create admin.');
+      error(err.response?.data?.message || 'Failed to create staff account.');
     } finally {
       setSaving(false);
     }
   };
+
+  const handleEditSubmit = async (e) => {
+    e.preventDefault();
+    const nextErrors = validate(editForm, 'edit');
+
+    if (Object.keys(nextErrors).length) {
+      setEditErrors(nextErrors);
+      return;
+    }
+
+    setEditErrors({});
+    setUpdating(true);
+
+    try {
+      await api.put(`/auth/admins/${editForm.id}`, {
+        name: editForm.name.trim(),
+        email: editForm.email.trim(),
+        password: editForm.password,
+        role: editForm.role,
+        permissions: editForm.permissions,
+      });
+      success('Staff account updated successfully.');
+      setEditForm(null);
+      await loadAdmins();
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to update staff account.');
+    } finally {
+      setUpdating(false);
+    }
+  };
+
+  const renderRoleOptions = (selectedRole) => (
+    <>
+      <option value="editor">Editor</option>
+      <option value="admin">Admin</option>
+      {(canAssignSuperAdmin || selectedRole === 'super_admin') && (
+        <option value="super_admin" disabled={!canAssignSuperAdmin}>
+          Super Admin
+        </option>
+      )}
+    </>
+  );
+
+  const renderPermissionCheckboxes = (values, setter) => (
+    <div className="space-y-2">
+      {PERMISSION_FIELDS.map(([key, label]) => {
+        const forceLocked = values.role === 'super_admin' && (key === 'manage_staff' || key === 'manage_pages');
+        const roleLocked = values.role === 'editor' && (key === 'manage_staff' || key === 'manage_pages');
+
+        return (
+          <label key={key} className="flex items-center gap-2 text-sm" style={{ color: '#475569' }}>
+            <input
+              type="checkbox"
+              checked={Boolean(values.permissions[key])}
+              disabled={forceLocked || roleLocked}
+              onChange={(e) => handlePermissionToggle(setter, values, key, e.target.checked)}
+              style={{ accentColor: '#2b9348' }}
+            />
+            {label}
+          </label>
+        );
+      })}
+    </div>
+  );
 
   return (
     <DashboardLayout>
       <Toast toasts={toasts} />
 
       <div className="mb-8">
-        <h1 className="font-display font-bold text-2xl" style={{ color: '#0f172a' }}>Admin Management</h1>
+        <h1 className="font-display font-bold text-2xl" style={{ color: '#0f172a' }}>Staff Management</h1>
         <p className="text-sm mt-1" style={{ color: '#94a3b8' }}>
-          Create admin or editor accounts and choose exactly what each one can manage.
+          Create editor, admin, and super admin accounts, then adjust permissions or roles whenever the team changes.
         </p>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-5 gap-5">
-        <div className="xl:col-span-3">
+        <div className="xl:col-span-3 space-y-5">
           <div className="card-flat p-6">
             <div className="flex items-center justify-between mb-5">
               <h2 className="label-light" style={{ marginBottom: 0 }}>Current Staff Accounts</h2>
@@ -139,13 +284,30 @@ export default function AdminManagementPage() {
                       <p className="text-sm break-all sm:break-words" style={{ color: '#64748b' }}>{admin.email}</p>
                     </div>
                     <div className="w-full sm:w-auto sm:max-w-[55%]">
-                      <div className="flex sm:justify-end">
+                      <div className="flex items-center justify-between gap-3 sm:justify-end">
                         <span
                           className="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold"
                           style={{ background: '#e7f6ec', color: '#176534' }}
                         >
-                          {admin.role}
+                          {admin.role.replace('_', ' ')}
                         </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setEditErrors({});
+                            setEditForm(createEditForm(admin));
+                          }}
+                          className="text-xs font-semibold"
+                          disabled={!canAssignSuperAdmin && admin.role === 'super_admin'}
+                          style={{
+                            color: !canAssignSuperAdmin && admin.role === 'super_admin' ? '#94a3b8' : '#2b9348',
+                            background: 'none',
+                            border: 'none',
+                            cursor: !canAssignSuperAdmin && admin.role === 'super_admin' ? 'not-allowed' : 'pointer',
+                          }}
+                        >
+                          Edit
+                        </button>
                       </div>
                       <div className="text-xs mt-2 leading-relaxed break-words whitespace-normal text-left" style={{ color: '#64748b' }}>
                         {Object.entries(admin.permissions || {})
@@ -162,6 +324,98 @@ export default function AdminManagementPage() {
               </div>
             )}
           </div>
+
+          {editForm && (
+            <form onSubmit={handleEditSubmit} className="card-flat p-6 space-y-4">
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="label-light" style={{ marginBottom: 0 }}>Edit Staff Account</h2>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditForm(null);
+                    setEditErrors({});
+                  }}
+                  className="text-xs font-semibold"
+                  style={{ color: '#64748b', background: 'none', border: 'none', cursor: 'pointer' }}
+                >
+                  Cancel
+                </button>
+              </div>
+
+              <div>
+                <label className="label-light">Full Name</label>
+                <input
+                  className="input-light"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                />
+                {editErrors.name && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{editErrors.name}</p>}
+              </div>
+
+              <div>
+                <label className="label-light">Email Address</label>
+                <input
+                  type="email"
+                  className="input-light"
+                  value={editForm.email}
+                  onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
+                />
+                {editErrors.email && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{editErrors.email}</p>}
+              </div>
+
+              <div>
+                <label className="label-light">Role</label>
+                <select
+                  className="select-light"
+                  value={editForm.role}
+                  onChange={(e) => handleRoleChange(setEditForm, editForm, e.target.value)}
+                >
+                  {renderRoleOptions(editForm.role)}
+                </select>
+                {editErrors.role && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{editErrors.role}</p>}
+              </div>
+
+              <div>
+                <label className="label-light">Permissions</label>
+                {renderPermissionCheckboxes(editForm, setEditForm)}
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="label-light">New Password</label>
+                  <input
+                    type="password"
+                    className="input-light"
+                    placeholder="Leave blank to keep current password"
+                    value={editForm.password}
+                    onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
+                  />
+                  {editErrors.password && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{editErrors.password}</p>}
+                </div>
+
+                <div>
+                  <label className="label-light">Confirm New Password</label>
+                  <input
+                    type="password"
+                    className="input-light"
+                    placeholder="Repeat new password"
+                    value={editForm.confirmPassword}
+                    onChange={(e) => setEditForm({ ...editForm, confirmPassword: e.target.value })}
+                  />
+                  {editErrors.confirmPassword && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{editErrors.confirmPassword}</p>}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={updating}
+                className="btn-primary w-full justify-center text-sm"
+                style={{ opacity: updating ? 0.7 : 1 }}
+              >
+                {updating ? 'Saving changes...' : 'Save Staff Changes'}
+              </button>
+            </form>
+          )}
         </div>
 
         <div className="xl:col-span-2">
@@ -196,49 +450,19 @@ export default function AdminManagementPage() {
               <select
                 className="select-light"
                 value={form.role}
-                onChange={(e) => {
-                  const nextRole = e.target.value;
-                  setForm({ ...form, role: nextRole, permissions: { ...ROLE_DEFAULTS[nextRole] } });
-                }}
+                onChange={(e) => handleRoleChange(setForm, form, e.target.value)}
               >
-                <option value="editor">Editor</option>
-                <option value="admin">Admin</option>
+                {renderRoleOptions(form.role)}
               </select>
               {errors.role && <p className="text-xs mt-1" style={{ color: '#dc2626' }}>{errors.role}</p>}
               <p className="text-xs mt-2" style={{ color: '#94a3b8' }}>
-                Role sets the starting permissions. You can adjust them below.
+                Super admin assignment is restricted to existing super admins.
               </p>
             </div>
 
             <div>
               <label className="label-light">Permissions</label>
-              <div className="space-y-2">
-                {[
-                  ['manage_posts', 'Manage posts'],
-                  ['delete_posts', 'Delete posts'],
-                  ['upload_files', 'Upload files'],
-                  ['manage_team', 'Manage team'],
-                  ['manage_researchers', 'Manage researchers'],
-                  ['manage_messages', 'Manage messages'],
-                  ['manage_pages', 'Manage pages'],
-                ].map(([key, label]) => (
-                  <label key={key} className="flex items-center gap-2 text-sm" style={{ color: '#475569' }}>
-                    <input
-                      type="checkbox"
-                      checked={Boolean(form.permissions[key])}
-                      onChange={(e) => setForm({
-                        ...form,
-                        permissions: {
-                          ...form.permissions,
-                          [key]: e.target.checked,
-                        },
-                      })}
-                      style={{ accentColor: '#2b9348' }}
-                    />
-                    {label}
-                  </label>
-                ))}
-              </div>
+              {renderPermissionCheckboxes(form, setForm)}
             </div>
 
             <div>

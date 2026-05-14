@@ -29,19 +29,40 @@ const pool = mysql.createPool({
 async function ensureAuthRoles() {
   const migrationSteps = [
     {
-      label: 'normalize legacy super_admin roles',
-      query: "UPDATE users SET role = 'admin' WHERE role = 'super_admin'",
+      label: 'enforce supported user role enum',
+      query: "ALTER TABLE users MODIFY COLUMN role ENUM('super_admin', 'admin', 'editor') DEFAULT 'editor'",
     },
     {
-      label: 'enforce supported user role enum',
-      query: "ALTER TABLE users MODIFY COLUMN role ENUM('admin', 'editor') DEFAULT 'editor'",
+      label: 'promote first staff user to super admin when none exists',
+      query: `
+        UPDATE users
+        SET role = 'super_admin'
+        WHERE id = (
+          SELECT id FROM (
+            SELECT id
+            FROM users
+            WHERE role IN ('super_admin', 'admin', 'editor')
+            ORDER BY created_at ASC, id ASC
+            LIMIT 1
+          ) first_super_admin
+        )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM (
+            SELECT id
+            FROM users
+            WHERE role = 'super_admin'
+            LIMIT 1
+          ) existing_super_admin
+        )
+      `,
     },
     {
       label: 'ensure permissions column exists',
       query: 'ALTER TABLE users ADD COLUMN IF NOT EXISTS permissions JSON NULL',
     },
     {
-      label: 'promote first editor/admin to admin',
+      label: 'promote first admin/editor to admin when none exists',
       query: `
         UPDATE users
         SET role = 'admin'
@@ -54,10 +75,19 @@ async function ensureAuthRoles() {
             LIMIT 1
           ) first_admin
         )
+        AND NOT EXISTS (
+          SELECT 1
+          FROM (
+            SELECT id
+            FROM users
+            WHERE role = 'admin'
+            LIMIT 1
+          ) existing_admin
+        )
       `,
     },
     {
-      label: 'seed permissions for first user',
+      label: 'seed permissions for first super admin',
       query: `
         UPDATE users
         SET permissions = JSON_OBJECT(
@@ -74,9 +104,10 @@ async function ensureAuthRoles() {
           SELECT id FROM (
             SELECT id
             FROM users
+            WHERE role = 'super_admin'
             ORDER BY created_at ASC, id ASC
             LIMIT 1
-          ) first_user
+          ) first_super_admin
         )
       `,
     },
