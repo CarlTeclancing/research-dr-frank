@@ -64,6 +64,7 @@ export default function LoginPage() {
   const [regLoading, setRegLoading] = useState(false);
   const [showPass, setShowPass] = useState(false);
   const [showSecret, setShowSecret] = useState(false);
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
 
   const [resetEmail, setResetEmail] = useState('');
   const [resetForm, setResetForm] = useState({ email: '', code: '', password: '', confirmPassword: '' });
@@ -307,7 +308,12 @@ export default function LoginPage() {
                     placeholder="admin@corece.org"
                     value={loginForm.email}
                     onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
+                    name="email"
                     autoComplete="email"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    inputMode="email"
                     style={{
                       width: '100%',
                       padding: '0.7rem 1rem',
@@ -337,26 +343,41 @@ export default function LoginPage() {
                       Forgot password?
                     </button>
                   </div>
-                  <input
-                    type="password"
-                    placeholder="Enter your password"
-                    value={loginForm.password}
-                    onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                    autoComplete="current-password"
-                    style={{
-                      width: '100%',
-                      padding: '0.7rem 1rem',
-                      borderRadius: '8px',
-                      border: '1.5px solid #e2e8f0',
-                      background: '#f8fafc',
-                      color: '#0f172a',
-                      fontSize: '0.95rem',
-                      outline: 'none',
-                      fontFamily: 'DM Sans, sans-serif',
-                    }}
-                    onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
-                    onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
-                  />
+                  <div className="relative">
+                    <input
+                      type={showLoginPassword ? 'text' : 'password'}
+                      placeholder="Enter your password"
+                      value={loginForm.password}
+                      onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
+                      name="password"
+                      autoComplete="current-password"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      style={{
+                        width: '100%',
+                        padding: '0.7rem 2.75rem 0.7rem 1rem',
+                        borderRadius: '8px',
+                        border: '1.5px solid #e2e8f0',
+                        background: '#f8fafc',
+                        color: '#0f172a',
+                        fontSize: '0.95rem',
+                        outline: 'none',
+                        fontFamily: 'DM Sans, sans-serif',
+                      }}
+                      onFocus={(e) => { e.target.style.borderColor = '#45b85f'; }}
+                      onBlur={(e) => { e.target.style.borderColor = '#e2e8f0'; }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowLoginPassword(!showLoginPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center justify-center"
+                      style={{ color: '#94a3b8', background: 'none', border: 'none', cursor: 'pointer' }}
+                      aria-label={showLoginPassword ? 'Hide password' : 'Show password'}
+                    >
+                      <EyeIcon open={!showLoginPassword} color="#94a3b8" />
+                    </button>
+                  </div>
                 </div>
 
                 <button
