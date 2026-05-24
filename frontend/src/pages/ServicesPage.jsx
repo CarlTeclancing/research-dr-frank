@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useState } from 'react';
 import PublicLayout from '../components/PublicLayout';
+import ContentIcon from '../components/ContentIcon';
 import usePageContent from '../hooks/usePageContent';
 
 export default function ServicesPage() {
@@ -37,7 +38,7 @@ export default function ServicesPage() {
                   <div className="flex items-start justify-between gap-4 mb-4">
                     <div className="flex items-start gap-4 flex-1">
                       <div className="w-14 h-14 rounded-xl flex items-center justify-center text-2xl flex-shrink-0" style={{ background: service.bg, color: service.color }}>
-                        {service.icon}
+                        <ContentIcon icon={service.icon} title={service.title} />
                       </div>
                       <div className="flex-1">
                         <h3 className="font-display font-bold text-xl md:text-2xl mb-2" style={{ color: '#0f172a' }}>

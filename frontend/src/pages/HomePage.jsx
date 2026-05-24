@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ContentIcon from '../components/ContentIcon';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
 import heroLabImage from '../assets/im1.png';
@@ -127,7 +128,9 @@ export default function HomePage() {
                   style={{ background: 'linear-gradient(135deg, #dcfce7 0%, #ddf0e8 100%)', display: 'none', alignItems: 'center', justifyContent: 'center' }}
                 >
                   <div className="text-center">
-                    <div className="text-6xl mb-4" style={{ color: '#2b9348' }}>()</div>
+                    <div className="w-20 h-20 mx-auto mb-4 flex items-center justify-center" style={{ color: '#2b9348' }}>
+                      <ContentIcon icon="science" title="Research Laboratory" />
+                    </div>
                     <p className="text-xl font-semibold" style={{ color: '#14532d' }}>Research Lab Imagery</p>
                     <p className="text-sm mt-2" style={{ color: '#64748b' }}>Add your lab image at: src/assets/hero-lab-image.jpg</p>
                   </div>
@@ -160,7 +163,7 @@ export default function HomePage() {
             {domains.map((domain) => (
               <div key={domain.title} className="card-premium p-8">
                 <div className="w-16 h-16 rounded-xl mb-6 flex items-center justify-center text-3xl transition-transform duration-300 hover:scale-110" style={{ background: domain.bg, color: domain.color }}>
-                  {domain.icon}
+                  <ContentIcon icon={domain.icon} title={domain.title} />
                 </div>
                 <h3 style={{ color: '#0f172a', fontSize: '1.4rem', fontWeight: 700, marginBottom: '1rem', fontFamily: 'Poppins' }}>{domain.title}</h3>
                 <p className="text-base leading-relaxed mb-6" style={{ color: '#64748b' }}>{domain.description}</p>
@@ -190,7 +193,9 @@ export default function HomePage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
             {services.map((service) => (
               <div key={service.title} className="card-premium p-7 border-l-4" style={{ borderLeftColor: service.color }}>
-                <div className="text-3xl mb-5" style={{ color: service.color }}>{service.icon}</div>
+                <div className="w-12 h-12 mb-5 flex items-center justify-center" style={{ color: service.color }}>
+                  <ContentIcon icon={service.icon} title={service.title} />
+                </div>
                 <h3 style={{ color: '#0f172a', fontSize: '1.1rem', fontWeight: 700, marginBottom: '0.75rem', fontFamily: 'Poppins' }}>{service.title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>{service.description}</p>
               </div>

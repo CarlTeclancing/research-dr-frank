@@ -1,0 +1,110 @@
+const commonProps = {
+  width: '30',
+  height: '30',
+  viewBox: '0 0 24 24',
+  fill: 'none',
+  stroke: 'currentColor',
+  strokeWidth: '1.8',
+  strokeLinecap: 'round',
+  strokeLinejoin: 'round',
+  'aria-hidden': 'true',
+};
+
+const iconMap = {
+  consulting: (
+    <svg {...commonProps}>
+      <circle cx="12" cy="12" r="8" />
+      <path d="M12 8v4l2.5 2.5" />
+      <path d="M9 3h6" />
+    </svg>
+  ),
+  analysis: (
+    <svg {...commonProps}>
+      <path d="M4 19h16" />
+      <path d="M7 16V9" />
+      <path d="M12 16V5" />
+      <path d="M17 16v-3" />
+    </svg>
+  ),
+  training: (
+    <svg {...commonProps}>
+      <path d="M3 8.5 12 4l9 4.5L12 13 3 8.5Z" />
+      <path d="M7 10.5V15c0 1.2 2.2 3 5 3s5-1.8 5-3v-4.5" />
+      <path d="M21 8.5v5" />
+    </svg>
+  ),
+  collaboration: (
+    <svg {...commonProps}>
+      <circle cx="8" cy="8" r="3" />
+      <circle cx="16" cy="8" r="3" />
+      <path d="M3.5 18a4.5 4.5 0 0 1 9 0" />
+      <path d="M11.5 18a4.5 4.5 0 0 1 9 0" />
+    </svg>
+  ),
+  engineering: (
+    <svg {...commonProps}>
+      <path d="m14 6 4 4" />
+      <path d="m6 18 8-8" />
+      <path d="m5 19 3-1 9-9-2-2-9 9-1 3Z" />
+      <path d="M15 5 19 9" />
+    </svg>
+  ),
+  computational: (
+    <svg {...commonProps}>
+      <rect x="4" y="4" width="16" height="16" rx="2" />
+      <path d="M9 9h.01" />
+      <path d="M15 9h.01" />
+      <path d="M9 15h.01" />
+      <path d="M15 15h.01" />
+      <path d="M9 12h6" />
+    </svg>
+  ),
+  science: (
+    <svg {...commonProps}>
+      <path d="M10 3v5.5a2.5 2.5 0 0 1-.48 1.47L6 15.2A1.2 1.2 0 0 0 7 17h10a1.2 1.2 0 0 0 1-1.8l-3.52-5.23A2.5 2.5 0 0 1 14 8.5V3" />
+      <path d="M8.5 13h7" />
+      <path d="M9 21h6" />
+    </svg>
+  ),
+  software: (
+    <svg {...commonProps}>
+      <path d="m8 9-3 3 3 3" />
+      <path d="m16 9 3 3-3 3" />
+      <path d="m13 6-2 12" />
+    </svg>
+  ),
+  communication: (
+    <svg {...commonProps}>
+      <path d="M4 6h16v10H8l-4 4V6Z" />
+      <path d="M8 10h8" />
+      <path d="M8 13h5" />
+    </svg>
+  ),
+  fallback: (
+    <svg {...commonProps}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5" />
+      <path d="M12 16h.01" />
+    </svg>
+  ),
+};
+
+function normalizeIconKey(icon, title = '') {
+  const raw = `${icon || ''} ${title}`.toLowerCase();
+
+  if (raw.includes('()') || raw.includes('consult')) return 'consulting';
+  if (raw.includes('[]') || raw.includes('analysis') || raw.includes('simulation') || raw.includes('data')) return 'analysis';
+  if (raw.includes('<>') || raw.includes('training') || raw.includes('workshop')) return 'training';
+  if (raw.includes('{}') || raw.includes('collabor') || raw.includes('partner')) return 'collaboration';
+  if (raw.includes('engineer')) return 'engineering';
+  if (raw.includes('comput') || raw.includes('method')) return 'computational';
+  if (raw.includes('science') || raw.includes('research')) return 'science';
+  if (raw.includes('software') || raw.includes('code')) return 'software';
+  if (raw.includes('contact') || raw.includes('message') || raw.includes('mail')) return 'communication';
+
+  return 'fallback';
+}
+
+export default function ContentIcon({ icon, title }) {
+  return iconMap[normalizeIconKey(icon, title)] || iconMap.fallback;
+}
