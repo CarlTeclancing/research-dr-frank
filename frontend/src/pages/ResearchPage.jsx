@@ -35,6 +35,26 @@ export default function ResearchPage() {
     if (domain.head) return [domain.head];
     return [];
   };
+  const getDomainTopics = (domain) => {
+    if (!Array.isArray(domain.topics)) return [];
+
+    return domain.topics
+      .map((topic) => {
+        if (typeof topic === 'string') {
+          return { label: topic, icon: '' };
+        }
+
+        if (topic && typeof topic === 'object') {
+          return {
+            label: topic.label || topic.title || '',
+            icon: topic.icon || '',
+          };
+        }
+
+        return { label: '', icon: '' };
+      })
+      .filter((topic) => topic.label);
+  };
 
   return (
     <PublicLayout>
@@ -73,12 +93,12 @@ export default function ResearchPage() {
                 <div className="md:col-span-2">
                   <h4 className="text-xs font-mono tracking-widest mb-4" style={{ color: '#94a3b8', letterSpacing: '0.15em' }}>RESEARCH TOPICS</h4>
                   <ul className="space-y-2">
-                    {(domain.topics || []).map((topic) => (
-                      <li key={topic} className="flex items-center gap-2 text-sm" style={{ color: '#475569' }}>
+                    {getDomainTopics(domain).map((topic) => (
+                      <li key={`${domain.title}-${topic.label}`} className="flex items-center gap-2 text-sm" style={{ color: '#475569' }}>
                         <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: domain.bg, color: domain.color }}>
-                          <ContentIcon icon="science" title={topic} />
+                          <ContentIcon icon={topic.icon || 'science'} title={topic.label} />
                         </span>
-                        {topic}
+                        {topic.label}
                       </li>
                     ))}
                   </ul>

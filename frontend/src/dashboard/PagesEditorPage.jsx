@@ -376,7 +376,13 @@ function normalizeResearchDomains(domains = []) {
     color: domain.color || '#2b9348',
     bg: domain.bg || '#dcfce7',
     description: domain.description || '',
-    topics: Array.isArray(domain.topics) && domain.topics.length > 0 ? domain.topics : [''],
+    topics: Array.isArray(domain.topics) && domain.topics.length > 0
+      ? domain.topics.map((topic) => (
+          typeof topic === 'string'
+            ? { label: topic, icon: '' }
+            : { label: topic.label || topic.title || '', icon: normalizeIconValue(topic.icon || '') }
+        ))
+      : [{ label: '', icon: '' }],
   }));
 }
 
@@ -389,7 +395,7 @@ function ResearchDomainsEditor({ content, setContent }) {
     <SectionCard
       title="Research Domains"
       description="Add domains, list one or more domain heads, and manage the topic bullets shown on the public research page."
-      action={<ActionButton onClick={() => updateDomains([...domains, { title: '', heads: [''], color: '#2b9348', bg: '#dcfce7', description: '', topics: [''] }])}>+ Add Domain</ActionButton>}
+      action={<ActionButton onClick={() => updateDomains([...domains, { title: '', heads: [''], color: '#2b9348', bg: '#dcfce7', description: '', topics: [{ label: '', icon: '' }] }])}>+ Add Domain</ActionButton>}
     >
       <div className="space-y-5">
         {domains.map((domain, domainIndex) => (
@@ -439,13 +445,29 @@ function ResearchDomainsEditor({ content, setContent }) {
             <div>
               <div className="flex items-center justify-between gap-3 mb-2">
                 <label className="label-light mb-0">Topics</label>
-                <ActionButton onClick={() => updateDomain(domainIndex, 'topics', [...domain.topics, ''])}>+ Add Topic</ActionButton>
+                <ActionButton onClick={() => updateDomain(domainIndex, 'topics', [...domain.topics, { label: '', icon: '' }])}>+ Add Topic</ActionButton>
               </div>
               <div className="space-y-2">
                 {domain.topics.map((topic, topicIndex) => (
-                  <div key={`domain-${domainIndex}-topic-${topicIndex}`} className="flex gap-2">
-                    <input className="input-light flex-1" value={topic} onChange={(e) => updateDomain(domainIndex, 'topics', updateArrayItem(domain.topics, topicIndex, e.target.value))} placeholder={`Topic ${topicIndex + 1}...`} />
-                    <ActionButton tone="danger" onClick={() => updateDomain(domainIndex, 'topics', domain.topics.filter((_, index) => index !== topicIndex).length ? domain.topics.filter((_, index) => index !== topicIndex) : [''])}>Remove</ActionButton>
+                  <div key={`domain-${domainIndex}-topic-${topicIndex}`} className="grid sm:grid-cols-[minmax(0,1fr)_220px_auto] gap-2 items-center">
+                    <input
+                      className="input-light"
+                      value={topic.label}
+                      onChange={(e) => updateDomain(domainIndex, 'topics', updateArrayItem(domain.topics, topicIndex, { ...topic, label: e.target.value }))}
+                      placeholder={`Topic ${topicIndex + 1}...`}
+                    />
+                    <IconSelect
+                      value={topic.icon}
+                      onChange={(nextIcon) => updateDomain(domainIndex, 'topics', updateArrayItem(domain.topics, topicIndex, { ...topic, icon: nextIcon }))}
+                      options={CONTENT_ICON_OPTIONS}
+                      placeholder="Default icon"
+                    />
+                    <ActionButton
+                      tone="danger"
+                      onClick={() => updateDomain(domainIndex, 'topics', domain.topics.filter((_, index) => index !== topicIndex).length ? domain.topics.filter((_, index) => index !== topicIndex) : [{ label: '', icon: '' }])}
+                    >
+                      Remove
+                    </ActionButton>
                   </div>
                 ))}
               </div>
