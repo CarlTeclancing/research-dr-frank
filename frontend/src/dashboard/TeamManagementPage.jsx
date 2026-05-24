@@ -27,6 +27,7 @@ export default function TeamManagementPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
 
   useEffect(() => {
@@ -45,7 +46,7 @@ export default function TeamManagementPage() {
     }
   };
 
-  const handleImageUpload = (e) => {
+  const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -54,15 +55,27 @@ export default function TeamManagementPage() {
       return;
     }
 
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      setFormData(prev => ({ ...prev, image: event.target?.result || '' }));
+    if (file.size > 10 * 1024 * 1024) {
+      error('Image must be under 10MB');
+      return;
+    }
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    setUploadingImage(true);
+    try {
+      const response = await api.post('/upload', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setFormData(prev => ({ ...prev, image: response.data.url || '' }));
       success('Image uploaded successfully');
-    };
-    reader.onerror = () => {
-      error('Failed to read image file');
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      error(err.response?.data?.message || 'Failed to upload image');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
+    }
   };
 
   const handleInputChange = (e) => {
@@ -241,10 +254,12 @@ export default function TeamManagementPage() {
                       </button>
                     </div>
                   )}
-                  <label className="block px-4 py-3 rounded-lg border-2 border-dashed cursor-pointer text-center" style={{ borderColor: '#cbd5e1', background: '#fafafa' }}>
-                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
-                    <p style={{ color: '#64748b' }} className="text-sm font-medium">Click to upload image or drag and drop</p>
-                    <p style={{ color: '#94a3b8' }} className="text-xs mt-1">PNG, JPG, GIF up to 5MB</p>
+                  <label className="block px-4 py-3 rounded-lg border-2 border-dashed cursor-pointer text-center" style={{ borderColor: '#cbd5e1', background: '#fafafa', opacity: uploadingImage ? 0.7 : 1 }}>
+                    <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" disabled={uploadingImage} />
+                    <p style={{ color: '#64748b' }} className="text-sm font-medium">
+                      {uploadingImage ? 'Uploading image...' : 'Click to upload image or drag and drop'}
+                    </p>
+                    <p style={{ color: '#94a3b8' }} className="text-xs mt-1">PNG, JPG, GIF, WEBP up to 10MB</p>
                   </label>
                 </div>
 
@@ -257,7 +272,7 @@ export default function TeamManagementPage() {
                   <button type="button" onClick={closeModal} className="flex-1 px-4 py-2 rounded-lg font-semibold border" style={{ borderColor: '#e2e8f0', color: '#64748b' }}>
                     Cancel
                   </button>
-                  <button type="submit" className="flex-1 px-4 py-2 rounded-lg font-semibold" style={{ background: '#2b9348', color: 'white' }}>
+                  <button type="submit" disabled={uploadingImage} className="flex-1 px-4 py-2 rounded-lg font-semibold" style={{ background: '#2b9348', color: 'white', opacity: uploadingImage ? 0.7 : 1 }}>
                     {editingId ? 'Update' : 'Create'}
                   </button>
                 </div>
