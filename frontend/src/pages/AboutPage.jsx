@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import ContentIcon from '../components/ContentIcon';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
 import usePageContent from '../hooks/usePageContent';
@@ -146,7 +147,9 @@ export default function AboutPage() {
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {values.map((value) => (
               <div key={value.title} className="card p-7">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-lg mb-4" style={{ background: value.bg, color: value.color }}>{value.icon}</div>
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center mb-4" style={{ background: value.bg, color: value.color }}>
+                  <ContentIcon icon={value.icon} title={value.title} />
+                </div>
                 <h3 className="font-semibold text-lg mb-2" style={{ color: '#0f172a' }}>{value.title}</h3>
                 <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>{value.description}</p>
               </div>

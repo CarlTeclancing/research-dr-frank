@@ -159,6 +159,62 @@ function normalizeTextItems(items = [], fallback = '') {
   return Array.isArray(items) && items.length > 0 ? items : [fallback];
 }
 
+const STAT_ICON_OPTIONS = [
+  { value: 'projects', label: 'Projects' },
+  { value: 'countries', label: 'Countries / Globe' },
+  { value: 'publications', label: 'Publications / Book' },
+  { value: 'researchers', label: 'Researchers / Lab' },
+];
+
+const CONTENT_ICON_OPTIONS = [
+  { value: 'science', label: 'Science' },
+  { value: 'engineering', label: 'Engineering' },
+  { value: 'computational', label: 'Computational' },
+  { value: 'analysis', label: 'Analysis / Data' },
+  { value: 'consulting', label: 'Consulting' },
+  { value: 'training', label: 'Training' },
+  { value: 'collaboration', label: 'Collaboration' },
+  { value: 'software', label: 'Software / Code' },
+  { value: 'communication', label: 'Communication / Contact' },
+  { value: 'integrity', label: 'Integrity / Ethics' },
+  { value: 'insight', label: 'Insight / Knowledge' },
+];
+
+function normalizeIconValue(value = '') {
+  const raw = String(value).toLowerCase();
+
+  if (raw.includes('projects')) return 'projects';
+  if (raw.includes('countries') || raw.includes('globe')) return 'countries';
+  if (raw.includes('publications') || raw.includes('book')) return 'publications';
+  if (raw.includes('researchers') || raw.includes('lab')) return 'researchers';
+  if (raw.includes('()') || raw.includes('consult')) return 'consulting';
+  if (raw.includes('[]') || raw.includes('analysis') || raw.includes('simulation') || raw.includes('data')) return 'analysis';
+  if (raw.includes('<>') || raw.includes('training') || raw.includes('workshop')) return 'training';
+  if (raw.includes('{}') || raw.includes('collabor') || raw.includes('partner')) return 'collaboration';
+  if (raw.includes('engineer')) return 'engineering';
+  if (raw.includes('comput') || raw.includes('method')) return 'computational';
+  if (raw.includes('science') || raw.includes('research') || raw.includes('[r]')) return 'science';
+  if (raw.includes('software') || raw.includes('code')) return 'software';
+  if (raw.includes('contact') || raw.includes('message') || raw.includes('mail') || raw.includes('press') || raw.includes('[@]') || raw.includes('[p]')) return 'communication';
+  if (raw.includes('ethic') || raw.includes('integrity') || raw.includes('!!')) return 'integrity';
+  if (raw.includes('knowledge') || raw.includes('open') || raw.includes('rigor') || raw.includes('insight')) return 'insight';
+
+  return value || '';
+}
+
+function IconSelect({ value, onChange, options, placeholder = 'Select an icon...' }) {
+  const normalizedValue = normalizeIconValue(value);
+
+  return (
+    <select className="input-light" value={normalizedValue} onChange={(e) => onChange(e.target.value)}>
+      <option value="">{placeholder}</option>
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>{option.label}</option>
+      ))}
+    </select>
+  );
+}
+
 function TextListEditor({ title, description, items, onChange, addLabel, placeholder }) {
   const normalizedItems = normalizeTextItems(items);
 
@@ -184,7 +240,7 @@ function normalizeHomeStats(stats = []) {
   return stats.map((stat) => ({
     value: stat.value || stat.n || '',
     label: stat.label || stat.l || '',
-    icon: stat.icon || '',
+    icon: normalizeIconValue(stat.icon || ''),
   }));
 }
 
@@ -208,7 +264,7 @@ function HomeStatsEditor({ content, setContent }) {
             <div className="grid sm:grid-cols-3 gap-3">
               <input className="input-light" value={stat.value} onChange={(e) => updateStats(updateArrayItem(stats, index, { ...stat, value: e.target.value }))} placeholder="Value..." />
               <input className="input-light" value={stat.label} onChange={(e) => updateStats(updateArrayItem(stats, index, { ...stat, label: e.target.value }))} placeholder="Label..." />
-              <input className="input-light" value={stat.icon} onChange={(e) => updateStats(updateArrayItem(stats, index, { ...stat, icon: e.target.value }))} placeholder="Icon id..." />
+              <IconSelect value={stat.icon} onChange={(nextIcon) => updateStats(updateArrayItem(stats, index, { ...stat, icon: nextIcon }))} options={STAT_ICON_OPTIONS} placeholder="Select a stat icon..." />
             </div>
           </div>
         ))}
@@ -222,7 +278,7 @@ function normalizeSimpleCards(items = [], template = {}) {
 }
 
 function HomeDomainsEditor({ content, setContent }) {
-  const domains = normalizeSimpleCards(content?.domains || [], { title: '', description: '', color: '#2b9348', bg: '#e7f6ec', icon: '' });
+  const domains = normalizeSimpleCards(content?.domains || [], { title: '', description: '', color: '#2b9348', bg: '#e7f6ec', icon: '' }).map((domain) => ({ ...domain, icon: normalizeIconValue(domain.icon) }));
   const updateDomains = (nextDomains) => setContent((prev) => ({ ...prev, domains: nextDomains }));
 
   return (
@@ -240,7 +296,7 @@ function HomeDomainsEditor({ content, setContent }) {
             </div>
             <div className="grid sm:grid-cols-2 gap-3 mb-3">
               <input className="input-light" value={domain.title} onChange={(e) => updateDomains(updateArrayItem(domains, index, { ...domain, title: e.target.value }))} placeholder="Domain title..." />
-              <input className="input-light" value={domain.icon} onChange={(e) => updateDomains(updateArrayItem(domains, index, { ...domain, icon: e.target.value }))} placeholder="Icon..." />
+              <IconSelect value={domain.icon} onChange={(nextIcon) => updateDomains(updateArrayItem(domains, index, { ...domain, icon: nextIcon }))} options={CONTENT_ICON_OPTIONS} />
               <input className="input-light" value={domain.color} onChange={(e) => updateDomains(updateArrayItem(domains, index, { ...domain, color: e.target.value }))} placeholder="Primary color..." />
               <input className="input-light" value={domain.bg} onChange={(e) => updateDomains(updateArrayItem(domains, index, { ...domain, bg: e.target.value }))} placeholder="Background color..." />
             </div>
@@ -253,7 +309,7 @@ function HomeDomainsEditor({ content, setContent }) {
 }
 
 function HomeServicesEditor({ content, setContent }) {
-  const services = normalizeSimpleCards(content?.services || [], { title: '', description: '', icon: '', color: '#2b9348' });
+  const services = normalizeSimpleCards(content?.services || [], { title: '', description: '', icon: '', color: '#2b9348' }).map((service) => ({ ...service, icon: normalizeIconValue(service.icon) }));
   const updateServices = (nextServices) => setContent((prev) => ({ ...prev, services: nextServices }));
 
   return (
@@ -271,7 +327,7 @@ function HomeServicesEditor({ content, setContent }) {
             </div>
             <div className="grid sm:grid-cols-3 gap-3 mb-3">
               <input className="input-light" value={service.title} onChange={(e) => updateServices(updateArrayItem(services, index, { ...service, title: e.target.value }))} placeholder="Service title..." />
-              <input className="input-light" value={service.icon} onChange={(e) => updateServices(updateArrayItem(services, index, { ...service, icon: e.target.value }))} placeholder="Icon..." />
+              <IconSelect value={service.icon} onChange={(nextIcon) => updateServices(updateArrayItem(services, index, { ...service, icon: nextIcon }))} options={CONTENT_ICON_OPTIONS} />
               <input className="input-light" value={service.color} onChange={(e) => updateServices(updateArrayItem(services, index, { ...service, color: e.target.value }))} placeholder="Primary color..." />
             </div>
             <textarea className="textarea-light" rows={3} value={service.description} onChange={(e) => updateServices(updateArrayItem(services, index, { ...service, description: e.target.value }))} placeholder="Service description..." />
@@ -283,7 +339,7 @@ function HomeServicesEditor({ content, setContent }) {
 }
 
 function AboutValuesEditor({ content, setContent }) {
-  const values = normalizeSimpleCards(content?.values || [], { title: '', description: '', color: '#2b9348', bg: '#dcfce7', icon: '' });
+  const values = normalizeSimpleCards(content?.values || [], { title: '', description: '', color: '#2b9348', bg: '#dcfce7', icon: '' }).map((value) => ({ ...value, icon: normalizeIconValue(value.icon) }));
   const updateValues = (nextValues) => setContent((prev) => ({ ...prev, values: nextValues }));
 
   return (
@@ -301,7 +357,7 @@ function AboutValuesEditor({ content, setContent }) {
             </div>
             <div className="grid sm:grid-cols-2 gap-3 mb-3">
               <input className="input-light" value={value.title} onChange={(e) => updateValues(updateArrayItem(values, index, { ...value, title: e.target.value }))} placeholder="Value title..." />
-              <input className="input-light" value={value.icon} onChange={(e) => updateValues(updateArrayItem(values, index, { ...value, icon: e.target.value }))} placeholder="Icon..." />
+              <IconSelect value={value.icon} onChange={(nextIcon) => updateValues(updateArrayItem(values, index, { ...value, icon: nextIcon }))} options={CONTENT_ICON_OPTIONS} />
               <input className="input-light" value={value.color} onChange={(e) => updateValues(updateArrayItem(values, index, { ...value, color: e.target.value }))} placeholder="Primary color..." />
               <input className="input-light" value={value.bg} onChange={(e) => updateValues(updateArrayItem(values, index, { ...value, bg: e.target.value }))} placeholder="Background color..." />
             </div>
@@ -403,7 +459,7 @@ function ResearchDomainsEditor({ content, setContent }) {
 
 function normalizeServicesCatalog(services = []) {
   return services.map((service) => ({
-    icon: service.icon || '',
+    icon: normalizeIconValue(service.icon || ''),
     title: service.title || '',
     color: service.color || '#2b9348',
     bg: service.bg || '#dcfce7',
@@ -443,7 +499,7 @@ function ServicesCatalogEditor({ content, setContent }) {
               <input className="input-light" value={service.title} onChange={(e) => updateService(serviceIndex, 'title', e.target.value)} placeholder="Title..." />
               <input className="input-light" value={service.short} onChange={(e) => updateService(serviceIndex, 'short', e.target.value)} placeholder="Short summary..." />
               <input className="input-light" value={service.coordinator} onChange={(e) => updateService(serviceIndex, 'coordinator', e.target.value)} placeholder="Coordinator..." />
-              <input className="input-light" value={service.icon} onChange={(e) => updateService(serviceIndex, 'icon', e.target.value)} placeholder="Icon..." />
+              <IconSelect value={service.icon} onChange={(nextIcon) => updateService(serviceIndex, 'icon', nextIcon)} options={CONTENT_ICON_OPTIONS} />
               <input className="input-light" value={service.color} onChange={(e) => updateService(serviceIndex, 'color', e.target.value)} placeholder="Primary color..." />
               <input className="input-light" value={service.bg} onChange={(e) => updateService(serviceIndex, 'bg', e.target.value)} placeholder="Background color..." />
             </div>
@@ -493,7 +549,7 @@ function ServicesCatalogEditor({ content, setContent }) {
 }
 
 function ContactItemsEditor({ content, setContent }) {
-  const items = normalizeSimpleCards(content?.contact_items || [], { label: '', value: '', color: '#2b9348', bg: '#dcfce7', icon: '' });
+  const items = normalizeSimpleCards(content?.contact_items || [], { label: '', value: '', color: '#2b9348', bg: '#dcfce7', icon: '' }).map((item) => ({ ...item, icon: normalizeIconValue(item.icon) }));
   const updateItems = (nextItems) => setContent((prev) => ({ ...prev, contact_items: nextItems }));
 
   return (
@@ -512,7 +568,7 @@ function ContactItemsEditor({ content, setContent }) {
             <div className="grid sm:grid-cols-2 gap-3">
               <input className="input-light" value={item.label} onChange={(e) => updateItems(updateArrayItem(items, index, { ...item, label: e.target.value }))} placeholder="Label..." />
               <input className="input-light" value={item.value} onChange={(e) => updateItems(updateArrayItem(items, index, { ...item, value: e.target.value }))} placeholder="Value..." />
-              <input className="input-light" value={item.icon} onChange={(e) => updateItems(updateArrayItem(items, index, { ...item, icon: e.target.value }))} placeholder="Icon..." />
+              <IconSelect value={item.icon} onChange={(nextIcon) => updateItems(updateArrayItem(items, index, { ...item, icon: nextIcon }))} options={CONTENT_ICON_OPTIONS} />
               <input className="input-light" value={item.color} onChange={(e) => updateItems(updateArrayItem(items, index, { ...item, color: e.target.value }))} placeholder="Primary color..." />
               <input className="input-light sm:col-span-2" value={item.bg} onChange={(e) => updateItems(updateArrayItem(items, index, { ...item, bg: e.target.value }))} placeholder="Background color..." />
             </div>

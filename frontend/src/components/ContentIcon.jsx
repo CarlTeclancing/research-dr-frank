@@ -80,6 +80,19 @@ const iconMap = {
       <path d="M8 13h5" />
     </svg>
   ),
+  integrity: (
+    <svg {...commonProps}>
+      <path d="M12 3 5 6v5c0 4.5 3 7.5 7 10 4-2.5 7-5.5 7-10V6l-7-3Z" />
+      <path d="m9.5 12 1.8 1.8L15 10.2" />
+    </svg>
+  ),
+  insight: (
+    <svg {...commonProps}>
+      <path d="M9 18h6" />
+      <path d="M10 22h4" />
+      <path d="M12 2a7 7 0 0 0-4 12.75c.6.44 1 1.1 1 1.85V17h6v-.4c0-.75.4-1.41 1-1.85A7 7 0 0 0 12 2Z" />
+    </svg>
+  ),
   fallback: (
     <svg {...commonProps}>
       <circle cx="12" cy="12" r="9" />
@@ -100,7 +113,10 @@ function normalizeIconKey(icon, title = '') {
   if (raw.includes('comput') || raw.includes('method')) return 'computational';
   if (raw.includes('science') || raw.includes('research')) return 'science';
   if (raw.includes('software') || raw.includes('code')) return 'software';
-  if (raw.includes('contact') || raw.includes('message') || raw.includes('mail')) return 'communication';
+  if (raw.includes('contact') || raw.includes('message') || raw.includes('mail') || raw.includes('press') || raw.includes('[@]') || raw.includes('[p]')) return 'communication';
+  if (raw.includes('ethic') || raw.includes('integrity') || raw.includes('!!')) return 'integrity';
+  if (raw.includes('knowledge') || raw.includes('open') || raw.includes('rigor') || raw.includes('insight')) return 'insight';
+  if (raw.includes('[r]')) return 'science';
 
   return 'fallback';
 }

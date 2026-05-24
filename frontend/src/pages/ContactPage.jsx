@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import ContentIcon from '../components/ContentIcon';
 import PublicLayout from '../components/PublicLayout';
 import api from '../utils/api';
 import usePageContent from '../hooks/usePageContent';
@@ -75,7 +76,9 @@ export default function ContactPage() {
             </div>
             {contactItems.map((item) => (
               <div key={item.label} className="card-flat p-4 flex items-start gap-3" style={{ borderColor: `${item.color}25` }}>
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center text-sm flex-shrink-0" style={{ background: item.bg, color: item.color }}>{item.icon}</div>
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0" style={{ background: item.bg, color: item.color }}>
+                  <ContentIcon icon={item.icon} title={item.label} />
+                </div>
                 <div>
                   <div className="text-xs font-mono font-bold tracking-widest mb-0.5" style={{ color: '#94a3b8', letterSpacing: '0.12em' }}>{item.label.toUpperCase()}</div>
                   <div className="text-sm font-medium" style={{ color: '#0f172a' }}>{item.value}</div>
