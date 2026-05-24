@@ -83,6 +83,169 @@ function setNestedValue(obj, path, value) {
   return clone;
 }
 
+function normalizeResearchDomains(domains = []) {
+  return domains.map((domain) => ({
+    title: domain.title || '',
+    heads: Array.isArray(domain.heads) && domain.heads.length > 0
+      ? domain.heads
+      : (domain.head ? [domain.head] : ['']),
+    color: domain.color || '#2b9348',
+    bg: domain.bg || '#dcfce7',
+    description: domain.description || '',
+    topics: Array.isArray(domain.topics) && domain.topics.length > 0 ? domain.topics : [''],
+  }));
+}
+
+function ResearchDomainsEditor({ content, setContent }) {
+  const domains = normalizeResearchDomains(content?.domains || []);
+
+  const updateDomains = (nextDomains) => {
+    setContent((prev) => ({ ...prev, domains: nextDomains }));
+  };
+
+  const updateDomain = (domainIndex, key, value) => {
+    const nextDomains = domains.map((domain, index) => (
+      index === domainIndex ? { ...domain, [key]: value } : domain
+    ));
+    updateDomains(nextDomains);
+  };
+
+  const addDomain = () => {
+    updateDomains([
+      ...domains,
+      {
+        title: '',
+        heads: [''],
+        color: '#2b9348',
+        bg: '#dcfce7',
+        description: '',
+        topics: [''],
+      },
+    ]);
+  };
+
+  const removeDomain = (domainIndex) => {
+    updateDomains(domains.filter((_, index) => index !== domainIndex));
+  };
+
+  const updateHead = (domainIndex, headIndex, value) => {
+    const nextHeads = [...domains[domainIndex].heads];
+    nextHeads[headIndex] = value;
+    updateDomain(domainIndex, 'heads', nextHeads);
+  };
+
+  const addHead = (domainIndex) => {
+    updateDomain(domainIndex, 'heads', [...domains[domainIndex].heads, '']);
+  };
+
+  const removeHead = (domainIndex, headIndex) => {
+    const nextHeads = domains[domainIndex].heads.filter((_, index) => index !== headIndex);
+    updateDomain(domainIndex, 'heads', nextHeads.length > 0 ? nextHeads : ['']);
+  };
+
+  const updateTopic = (domainIndex, topicIndex, value) => {
+    const nextTopics = [...domains[domainIndex].topics];
+    nextTopics[topicIndex] = value;
+    updateDomain(domainIndex, 'topics', nextTopics);
+  };
+
+  const addTopic = (domainIndex) => {
+    updateDomain(domainIndex, 'topics', [...domains[domainIndex].topics, '']);
+  };
+
+  const removeTopic = (domainIndex, topicIndex) => {
+    const nextTopics = domains[domainIndex].topics.filter((_, index) => index !== topicIndex);
+    updateDomain(domainIndex, 'topics', nextTopics.length > 0 ? nextTopics : ['']);
+  };
+
+  return (
+    <div className="card-flat p-5">
+      <div className="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h4 className="label-light mb-1">Research Domains</h4>
+          <p className="text-xs" style={{ color: '#94a3b8' }}>Add domains, list one or more domain heads, and manage the topic bullets shown on the public research page.</p>
+        </div>
+        <button type="button" onClick={addDomain} className="btn-primary text-sm">
+          + Add Domain
+        </button>
+      </div>
+
+      <div className="space-y-5">
+        {domains.map((domain, domainIndex) => (
+          <div key={`domain-${domainIndex}`} className="rounded-xl border p-4" style={{ borderColor: '#dbe4ee', background: '#fcfdfd' }}>
+            <div className="flex items-center justify-between gap-3 mb-4">
+              <h5 className="font-semibold" style={{ color: '#0f172a' }}>Domain {domainIndex + 1}</h5>
+              <button type="button" onClick={() => removeDomain(domainIndex)} className="text-sm px-3 py-1 rounded-lg" style={{ background: '#fef2f2', color: '#b91c1c' }}>
+                Remove
+              </button>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label className="label-light">Domain Title</label>
+                <input className="input-light" value={domain.title} onChange={(e) => updateDomain(domainIndex, 'title', e.target.value)} placeholder="Domain title..." />
+              </div>
+              <div>
+                <label className="label-light">Description</label>
+                <textarea className="textarea-light" rows={3} value={domain.description} onChange={(e) => updateDomain(domainIndex, 'description', e.target.value)} placeholder="Describe this domain..." />
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4 mb-4">
+              <div>
+                <label className="label-light">Primary Color</label>
+                <input className="input-light" value={domain.color} onChange={(e) => updateDomain(domainIndex, 'color', e.target.value)} placeholder="#2b9348" />
+              </div>
+              <div>
+                <label className="label-light">Background Color</label>
+                <input className="input-light" value={domain.bg} onChange={(e) => updateDomain(domainIndex, 'bg', e.target.value)} placeholder="#dcfce7" />
+              </div>
+            </div>
+
+            <div className="mb-4">
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <label className="label-light mb-0">Domain Heads</label>
+                <button type="button" onClick={() => addHead(domainIndex)} className="text-sm px-3 py-1 rounded-lg" style={{ background: '#dcfce7', color: '#166534' }}>
+                  + Add Head
+                </button>
+              </div>
+              <div className="space-y-2">
+                {domain.heads.map((head, headIndex) => (
+                  <div key={`domain-${domainIndex}-head-${headIndex}`} className="flex gap-2">
+                    <input className="input-light flex-1" value={head} onChange={(e) => updateHead(domainIndex, headIndex, e.target.value)} placeholder={`Domain head ${headIndex + 1}...`} />
+                    <button type="button" onClick={() => removeHead(domainIndex, headIndex)} className="text-sm px-3 py-2 rounded-lg" style={{ background: '#f8fafc', color: '#64748b' }}>
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between gap-3 mb-2">
+                <label className="label-light mb-0">Topics</label>
+                <button type="button" onClick={() => addTopic(domainIndex)} className="text-sm px-3 py-1 rounded-lg" style={{ background: '#dcfce7', color: '#166534' }}>
+                  + Add Topic
+                </button>
+              </div>
+              <div className="space-y-2">
+                {domain.topics.map((topic, topicIndex) => (
+                  <div key={`domain-${domainIndex}-topic-${topicIndex}`} className="flex gap-2">
+                    <input className="input-light flex-1" value={topic} onChange={(e) => updateTopic(domainIndex, topicIndex, e.target.value)} placeholder={`Topic ${topicIndex + 1}...`} />
+                    <button type="button" onClick={() => removeTopic(domainIndex, topicIndex)} className="text-sm px-3 py-2 rounded-lg" style={{ background: '#f8fafc', color: '#64748b' }}>
+                      Remove
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function PageEditor({ pageDef }) {
   const { toasts, success, error } = useToast();
   const [content, setContent] = useState(null);
@@ -158,6 +321,10 @@ function PageEditor({ pageDef }) {
             ))}
           </div>
         </div>
+
+        {pageDef.name === 'research' && content && (
+          <ResearchDomainsEditor content={content} setContent={setContent} />
+        )}
 
         <div className="card-flat p-5" style={{ background: '#f8fafc' }}>
           <h4 className="label-light mb-1">Advanced: Raw JSON</h4>

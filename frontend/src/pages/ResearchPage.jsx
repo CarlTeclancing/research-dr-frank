@@ -29,6 +29,11 @@ export default function ResearchPage() {
   const filtered = filter === 'all' ? posts : posts.filter(p => p.category === filter);
   const hero = content.hero || {};
   const domains = Array.isArray(content.domains) ? content.domains : [];
+  const getDomainHeads = (domain) => {
+    if (Array.isArray(domain.heads) && domain.heads.length > 0) return domain.heads;
+    if (domain.head) return [domain.head];
+    return [];
+  };
 
   return (
     <PublicLayout>
@@ -52,10 +57,14 @@ export default function ResearchPage() {
                   <h2 className="font-display font-bold text-2xl md:text-3xl mb-5" style={{ color: domain.color }}>{domain.title}</h2>
                   <div className="mb-5 rounded-xl px-4 py-3" style={{ background: domain.bg, border: `2px solid ${domain.color}45`, boxShadow: '0 12px 28px rgba(43,147,72,0.10)' }}>
                     <div className="text-xs font-mono font-bold tracking-widest uppercase mb-1" style={{ color: domain.color, letterSpacing: '0.16em' }}>
-                      Domain Head
+                      Domain Heads
                     </div>
-                    <div className="font-display text-lg md:text-xl font-bold leading-snug" style={{ color: '#14532d' }}>
-                      {domain.head}
+                    <div className="space-y-2">
+                      {getDomainHeads(domain).map((head, headIdx) => (
+                        <div key={`${domain.title}-head-${headIdx}`} className="font-display text-lg md:text-xl font-bold leading-snug" style={{ color: '#14532d' }}>
+                          {headIdx + 1}. {head}
+                        </div>
+                      ))}
                     </div>
                   </div>
                   <p className="leading-relaxed" style={{ color: '#475569' }}>{domain.description}</p>
