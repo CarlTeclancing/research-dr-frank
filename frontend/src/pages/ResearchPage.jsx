@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ContentIcon from '../components/ContentIcon';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
 import usePageContent from '../hooks/usePageContent';
@@ -74,7 +75,9 @@ export default function ResearchPage() {
                   <ul className="space-y-2">
                     {(domain.topics || []).map((topic) => (
                       <li key={topic} className="flex items-center gap-2 text-sm" style={{ color: '#475569' }}>
-                        <span className="w-5 h-5 rounded-full flex items-center justify-center text-xs flex-shrink-0" style={{ background: domain.bg, color: domain.color }}>()</span>
+                        <span className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: domain.bg, color: domain.color }}>
+                          <ContentIcon icon="science" title={topic} />
+                        </span>
                         {topic}
                       </li>
                     ))}
@@ -113,7 +116,10 @@ export default function ResearchPage() {
             </div>
           ) : filtered.length === 0 ? (
             <div className="text-center py-16" style={{ color: '#94a3b8' }}>
-              <div className="text-4xl mb-4">()</div><p>No publications found.</p>
+              <div className="w-12 h-12 mx-auto mb-4 flex items-center justify-center" style={{ color: '#2b9348' }}>
+                <ContentIcon icon="science" title="No publications" />
+              </div>
+              <p>No publications found.</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
