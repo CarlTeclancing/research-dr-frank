@@ -2,11 +2,13 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
+import usePageContent from '../hooks/usePageContent';
 
 export default function ResearchersListPage() {
   const [researchers, setResearchers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const { content } = usePageContent('researchers');
 
   useEffect(() => {
     api.get('/researchers')
@@ -14,17 +16,17 @@ export default function ResearchersListPage() {
         setResearchers(r.data.researchers || []);
         setError('');
       })
-      .catch(() => setError('Failed to load researchers. Please try again later.'))
+      .catch(() => setError(content.error_state || 'Failed to load researchers. Please try again later.'))
       .finally(() => setLoading(false));
-  }, []);
+  }, [content.error_state]);
 
   return (
     <PublicLayout>
       <section className="brand-hero relative pt-40 pb-20 overflow-hidden">
         <div className="dot-bg absolute inset-0 opacity-50" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-          <h1 className="font-display font-black mb-6 gradient-text animate-fade-in-up" style={{ fontSize: 'clamp(2rem,4.5vw,3.5rem)' }}>Our Researchers</h1>
-          <p className="text-lg max-w-2xl mx-auto animate-fade-in-up delay-100" style={{ color: '#475569' }}>Meet the brilliant minds driving continuum research forward at CoReCe.</p>
+          <h1 className="font-display font-black mb-6 gradient-text animate-fade-in-up" style={{ fontSize: 'clamp(2rem,4.5vw,3.5rem)' }}>{content.hero?.title}</h1>
+          <p className="text-lg max-w-2xl mx-auto animate-fade-in-up delay-100" style={{ color: '#475569' }}>{content.hero?.description}</p>
         </div>
       </section>
 
@@ -40,7 +42,7 @@ export default function ResearchersListPage() {
             </div>
           ) : researchers.length === 0 ? (
             <div className="text-center py-12" style={{ color: '#94a3b8' }}>
-              <p>No researchers found.</p>
+              <p>{content.empty_state}</p>
             </div>
           ) : (
             <div className="grid md:grid-cols-3 gap-6">
@@ -80,7 +82,7 @@ export default function ResearchersListPage() {
                   </p>
 
                   <div className="mt-4 pt-4 border-t" style={{ borderColor: '#e2e8f0' }}>
-                    <div className="text-xs font-mono" style={{ color: '#2b9348' }}>View Profile</div>
+                    <div className="text-xs font-mono" style={{ color: '#2b9348' }}>{content.profile_cta}</div>
                   </div>
                 </Link>
               ))}

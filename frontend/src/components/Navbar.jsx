@@ -1,19 +1,16 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import logoImg from '../assets/logo.PNG';
-
-const navLinks = [
-  { label: 'Home', to: '/' },
-  { label: 'Research', to: '/research' },
-  { label: 'Researchers', to: '/researchers' },
-  { label: 'About', to: '/about' },
-  { label: 'Services', to: '/services' },
-];
+import usePageContent from '../hooks/usePageContent';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
+  const { content } = usePageContent('site');
+  const navLinks = Array.isArray(content.navigation) && content.navigation.length > 0
+    ? content.navigation
+    : [];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -66,7 +63,7 @@ export default function Navbar() {
 
         {/* Right */}
         <div className="hidden md:flex items-center gap-3">
-          <Link to="/contact" className="btn-primary text-sm py-2 px-5">Contact Us</Link>
+          <Link to="/contact" className="btn-primary text-sm py-2 px-5">{content.contact_button_label || 'Contact Us'}</Link>
         </div>
 
         {/* Mobile toggle */}
@@ -89,7 +86,7 @@ export default function Navbar() {
               {link.label}
             </Link>
           ))}
-          <Link to="/contact" onClick={handleNavLinkClick} className="btn-primary text-sm mt-2 justify-center">Contact Us</Link>
+          <Link to="/contact" onClick={handleNavLinkClick} className="btn-primary text-sm mt-2 justify-center">{content.contact_button_label || 'Contact Us'}</Link>
         </nav>
       </div>
     </header>

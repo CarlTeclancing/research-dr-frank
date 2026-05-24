@@ -25,21 +25,23 @@ const updatePageByName = async (req, res) => {
 
   try {
     const [existing] = await pool.query('SELECT * FROM pages WHERE name = ?', [req.params.name]);
-    if (existing.length === 0) {
-      return res.status(404).json({ success: false, message: 'Page not found.' });
-    }
-
     const contentStr = typeof content === 'object' ? JSON.stringify(content) : content;
-
-    await pool.query(
-      'UPDATE pages SET title = ?, content = ?, meta_description = ? WHERE name = ?',
-      [
-        title || existing[0].title,
-        contentStr || existing[0].content,
-        meta_description || existing[0].meta_description,
-        req.params.name,
-      ]
-    );
+    if (existing.length === 0) {
+      await pool.query(
+        'INSERT INTO pages (name, title, content, meta_description) VALUES (?, ?, ?, ?)',
+        [req.params.name, title || req.params.name, contentStr || '{}', meta_description || null]
+      );
+    } else {
+      await pool.query(
+        'UPDATE pages SET title = ?, content = ?, meta_description = ? WHERE name = ?',
+        [
+          title || existing[0].title,
+          contentStr || existing[0].content,
+          meta_description || existing[0].meta_description,
+          req.params.name,
+        ]
+      );
+    }
 
     const [updated] = await pool.query('SELECT * FROM pages WHERE name = ?', [req.params.name]);
     const page = updated[0];

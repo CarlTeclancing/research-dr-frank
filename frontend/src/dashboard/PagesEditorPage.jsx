@@ -3,11 +3,12 @@ import DashboardLayout from './DashboardLayout';
 import Toast from '../components/Toast';
 import { useToast } from '../hooks/useToast';
 import api from '../utils/api';
+import { deepMerge, getDefaultPage } from '../content/pageDefaults';
 
 const PAGE_DEFS = [
   {
     name: 'home', label: 'Homepage', color: '#2b9348', bg: '#dcfce7', icon: 'H',
-    description: 'Edit the hero title, subtitle, and description shown on the public homepage.',
+    description: 'Edit the homepage hero, homepage cards, calls to action, and homepage section copy.',
     fields: [
       { key: 'hero.title',       label: 'Hero Title',       type: 'input',    path: ['hero', 'title'] },
       { key: 'hero.subtitle',    label: 'Hero Subtitle',    type: 'input',    path: ['hero', 'subtitle'] },
@@ -20,6 +21,53 @@ const PAGE_DEFS = [
     fields: [
       { key: 'vision',  label: 'Vision Statement',  type: 'textarea', path: ['vision'] },
       { key: 'mission', label: 'Mission Statement', type: 'textarea', path: ['mission'] },
+    ],
+  },
+  {
+    name: 'research', label: 'Research Page', color: '#2b9348', bg: '#e7f6ec', icon: 'R',
+    description: 'Edit research page headings and research domains. Use the raw JSON editor below for the full domains list.',
+    fields: [
+      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
+      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
+      { key: 'latest_research_title', label: 'Latest Research Title', type: 'input', path: ['latest_research_title'] },
+    ],
+  },
+  {
+    name: 'services', label: 'Services Page', color: '#2b9348', bg: '#dcfce7', icon: 'S',
+    description: 'Edit services page hero text and CTA. Use the raw JSON editor below for all service cards and process steps.',
+    fields: [
+      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
+      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
+      { key: 'cta.title', label: 'CTA Title', type: 'input', path: ['cta', 'title'] },
+      { key: 'cta.description', label: 'CTA Description', type: 'textarea', path: ['cta', 'description'] },
+    ],
+  },
+  {
+    name: 'contact', label: 'Contact Page', color: '#2b9348', bg: '#ddf0e8', icon: 'C',
+    description: 'Edit contact page headings, contact info text, and message form copy.',
+    fields: [
+      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
+      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
+      { key: 'info_title', label: 'Info Section Title', type: 'input', path: ['info_title'] },
+      { key: 'form_title', label: 'Form Title', type: 'input', path: ['form_title'] },
+    ],
+  },
+  {
+    name: 'researchers', label: 'Researchers Page', color: '#2b9348', bg: '#dcfce7', icon: 'U',
+    description: 'Edit the public researchers page hero text and list-page helper copy.',
+    fields: [
+      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
+      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
+      { key: 'empty_state', label: 'Empty State Text', type: 'input', path: ['empty_state'] },
+    ],
+  },
+  {
+    name: 'site', label: 'Site Settings', color: '#2b9348', bg: '#e7f6ec', icon: 'G',
+    description: 'Edit shared site settings such as footer copy, footer domains, and navigation labels.',
+    fields: [
+      { key: 'footer.description', label: 'Footer Description', type: 'textarea', path: ['footer', 'description'] },
+      { key: 'contact_button_label', label: 'Navbar Contact Button', type: 'input', path: ['contact_button_label'] },
+      { key: 'footer.signature', label: 'Footer Signature', type: 'input', path: ['footer', 'signature'] },
     ],
   },
 ];
@@ -47,11 +95,18 @@ function PageEditor({ pageDef }) {
     api.get(`/pages/${pageDef.name}`)
       .then(r => {
         const page = r.data.page;
-        setContent(typeof page.content === 'object' ? page.content : {});
-        setTitle(page.title || '');
-        setMetaDesc(page.meta_description || '');
+        const defaults = getDefaultPage(pageDef.name);
+        const parsedContent = typeof page.content === 'object' ? page.content : {};
+        setContent(deepMerge(defaults.content, parsedContent));
+        setTitle(page.title || defaults.title || '');
+        setMetaDesc(page.meta_description || defaults.meta_description || '');
       })
-      .catch(() => error(`Failed to load ${pageDef.label}`))
+      .catch(() => {
+        const defaults = getDefaultPage(pageDef.name);
+        setContent(defaults.content);
+        setTitle(defaults.title || '');
+        setMetaDesc(defaults.meta_description || '');
+      })
       .finally(() => setLoading(false));
   }, [pageDef.name]);
 

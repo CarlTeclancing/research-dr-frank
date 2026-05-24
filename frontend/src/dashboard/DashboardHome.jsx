@@ -69,31 +69,39 @@ const StatIcon = ({ type }) => {
 
 export default function DashboardHome() {
   const { user } = useAuth();
-  const [stats, setStats] = useState({ total: 0, published: 0, draft: 0, team: 0, researchers: 0 });
+  const [stats, setStats] = useState({ total: 0, published: 0, draft: 0, team: 0, researchers: 0, pages: 0 });
   const [recent, setRecent] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
+    Promise.allSettled([
       api.get('/posts?limit=5'),
       api.get('/posts?status=published'),
       api.get('/posts?status=draft'),
       api.get('/team'),
       api.get('/researchers'),
+      user?.permissions?.manage_pages ? api.get('/pages') : Promise.resolve({ data: { pages: [] } }),
     ])
-      .then(([all, pub, draft, team, researchers]) => {
+      .then(([all, pub, draft, team, researchers, pages]) => {
+        const allPosts = all.status === 'fulfilled' ? all.value.data : { total: 0, posts: [] };
+        const publishedPosts = pub.status === 'fulfilled' ? pub.value.data : { total: 0 };
+        const draftPosts = draft.status === 'fulfilled' ? draft.value.data : { total: 0 };
+        const teamData = team.status === 'fulfilled' ? team.value.data : { team: [] };
+        const researcherData = researchers.status === 'fulfilled' ? researchers.value.data : { researchers: [] };
+        const pageData = pages.status === 'fulfilled' ? pages.value.data : { pages: [] };
+
         setStats({
-          total: all.data.total || 0,
-          published: pub.data.total || 0,
-          draft: draft.data.total || 0,
-          team: team.data.team?.length || 0,
-          researchers: researchers.data.researchers?.length || 0,
+          total: allPosts.total || 0,
+          published: publishedPosts.total || 0,
+          draft: draftPosts.total || 0,
+          team: teamData.team?.length || 0,
+          researchers: researcherData.researchers?.length || 0,
+          pages: pageData.pages?.length || 0,
         });
-        setRecent(all.data.posts || []);
+        setRecent(allPosts.posts || []);
       })
-      .catch(() => {})
       .finally(() => setLoading(false));
-  }, []);
+  }, [user?.permissions?.manage_pages]);
 
   const STAT_CARDS = [
     { label: 'Total Posts', value: stats.total, color: '#2b9348', bg: '#dcfce7', icon: 'posts' },
@@ -101,7 +109,7 @@ export default function DashboardHome() {
     { label: 'Drafts', value: stats.draft, color: '#2b9348', bg: '#e7f6ec', icon: 'drafts' },
     { label: 'Team Members', value: stats.team, color: '#2b9348', bg: '#e7f6ec', icon: 'team' },
     { label: 'Researchers', value: stats.researchers, color: '#2b9348', bg: '#dcfce7', icon: 'researchers' },
-    { label: 'Pages', value: 2, color: '#2b9348', bg: '#e7f6ec', icon: 'pages' },
+    { label: 'Pages', value: stats.pages, color: '#2b9348', bg: '#e7f6ec', icon: 'pages' },
   ];
 
   const quickActions = [

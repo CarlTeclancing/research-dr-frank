@@ -1,23 +1,36 @@
 import { useEffect, useRef, useState } from 'react';
 import PublicLayout from '../components/PublicLayout';
-import { loadTeam } from '../data/teamData';
+import api, { getImageUrl } from '../utils/api';
+import usePageContent from '../hooks/usePageContent';
 
-const VALUES = [
-  { title: 'Scientific Rigor', desc: 'We uphold the highest standards of research integrity, reproducibility, and methodological precision.', color: '#2b9348', bg: '#dcfce7' },
-  { title: 'Intellectual Courage', desc: 'We pursue unconventional ideas and challenge established paradigms when evidence demands it.', color: '#2b9348', bg: '#ddf0e8' },
-  { title: 'Collaborative Spirit', desc: 'Breakthrough discoveries emerge from diverse minds working toward shared goals.', color: '#2b9348', bg: '#e7f6ec' },
-  { title: 'Open Knowledge', desc: 'We are committed to open science, sharing our findings freely with the global community.', color: '#2b9348', bg: '#e7f6ec' },
-  { title: 'Ethical Research', desc: 'We conduct all research with deep consideration for societal and environmental implications.', color: '#2b9348', bg: '#dcfce7' },
-];
+function normalizeTeamMember(member) {
+  return {
+    ...member,
+    initials: member.initials || member.name.split(' ').map((part) => part[0]).join('').slice(0, 2).toUpperCase(),
+    color: member.color || '#2b9348',
+  };
+}
 
 export default function AboutPage() {
-  const [team] = useState(() => loadTeam());
+  const { content } = usePageContent('about');
+  const [team, setTeam] = useState([]);
   const leadershipScrollerRef = useRef(null);
   const autoScrollPausedRef = useRef(false);
   const pauseTimeoutRef = useRef(null);
   const animationFrameRef = useRef(null);
   const lastFrameTimeRef = useRef(null);
   const leadershipCards = team.length > 1 ? [...team, ...team, ...team] : team;
+
+  useEffect(() => {
+    api.get('/team')
+      .then((response) => {
+        const members = (response.data.team || []).map(normalizeTeamMember);
+        setTeam(members);
+      })
+      .catch(() => {
+        setTeam([]);
+      });
+  }, []);
 
   const normalizeLeadershipScroll = () => {
     const scroller = leadershipScrollerRef.current;
@@ -99,27 +112,28 @@ export default function AboutPage() {
     };
   }, [team.length]);
 
+  const hero = content.hero || {};
+  const values = Array.isArray(content.values) ? content.values : [];
+
   return (
     <PublicLayout>
       <section className="brand-hero relative pt-40 pb-20 overflow-hidden">
         <div className="dot-bg absolute inset-0 opacity-50" />
         <div className="relative z-10 max-w-7xl mx-auto px-6 text-center">
-          {/* <div className="section-tag">About CoReCe</div> */}
-          <h1 className="font-display font-black mb-6 gradient-text animate-fade-in-up" style={{ fontSize: 'clamp(2rem,4.5vw,3.5rem)' }}>Who We Are</h1>
-          <p className="text-lg max-w-2xl mx-auto animate-fade-in-up delay-100" style={{ color: '#475569' }}>The Continuum Research Center — where rigorous science meets bold imagination.</p>
+          <h1 className="font-display font-black mb-6 gradient-text animate-fade-in-up" style={{ fontSize: 'clamp(2rem,4.5vw,3.5rem)' }}>{hero.title}</h1>
+          <p className="text-lg max-w-2xl mx-auto animate-fade-in-up delay-100" style={{ color: '#475569' }}>{hero.description}</p>
         </div>
       </section>
 
       <section className="public-section py-20">
         <div className="max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-8">
           <div className="card-flat p-10" style={{ borderColor: '#bae6fd' }}>
-            {/* <div className="section-tag">Vision</div> */}
             <h2 className="font-display font-bold text-2xl mb-5" style={{ color: '#2b9348' }}>Our Vision</h2>
-            <p className="leading-relaxed text-lg" style={{ color: '#475569' }}>To be the world's foremost center for continuum research, unlocking the hidden architecture of reality through rigorous scientific inquiry and transformative innovation.</p>
+            <p className="leading-relaxed text-lg" style={{ color: '#475569' }}>{content.vision}</p>
           </div>
           <div className="card-flat p-10" style={{ borderColor: '#bbf7d0' }}>
             <h2 className="font-display font-bold text-2xl mb-5" style={{ color: '#2b9348' }}>Our Mission</h2>
-            <p className="leading-relaxed text-lg" style={{ color: '#475569' }}>We advance human knowledge by investigating the continuous nature of physical systems — from quantum fields to cosmic structures — and translate our discoveries into technologies that benefit society.</p>
+            <p className="leading-relaxed text-lg" style={{ color: '#475569' }}>{content.mission}</p>
           </div>
         </div>
       </section>
@@ -127,15 +141,14 @@ export default function AboutPage() {
       <section className="public-section-alt py-14">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-8">
-            {/* <div className="section-tag">What Drives Us</div> */}
-            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Core Values</h2>
+            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>{content.values_section_title}</h2>
           </div>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {VALUES.map(v => (
-              <div key={v.title} className="card p-7">
-                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-lg mb-4" style={{ background: v.bg, color: v.color }}>◎</div>
-                <h3 className="font-semibold text-lg mb-2" style={{ color: '#0f172a' }}>{v.title}</h3>
-                <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>{v.desc}</p>
+            {values.map((value) => (
+              <div key={value.title} className="card p-7">
+                <div className="w-10 h-10 rounded-lg flex items-center justify-center text-lg mb-4" style={{ background: value.bg, color: value.color }}>{value.icon}</div>
+                <h3 className="font-semibold text-lg mb-2" style={{ color: '#0f172a' }}>{value.title}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: '#64748b' }}>{value.description}</p>
               </div>
             ))}
           </div>
@@ -145,8 +158,7 @@ export default function AboutPage() {
       <section className="public-section py-14">
         <div className="max-w-7xl mx-auto px-6">
           <div className="text-center mb-8">
-            {/* <div className="section-tag">Leadership</div> */}
-            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>Research Leadership</h2>
+            <h2 className="font-display font-bold text-3xl md:text-4xl" style={{ color: '#0f172a' }}>{content.leadership_title}</h2>
           </div>
           {team.length === 0 ? (
             <div className="flex items-center justify-center py-12">
@@ -191,27 +203,29 @@ export default function AboutPage() {
                 style={{ scrollSnapType: 'x mandatory', scrollbarWidth: 'none' }}
               >
                 <div className="flex gap-6 pr-6">
-                  {leadershipCards.map((m, idx) => (
+                  {leadershipCards.map((member, idx) => (
                     <div
-                      key={`${m.id}-${idx}`}
+                      key={`${member.id}-${idx}`}
                       className="card p-6 text-center flex-shrink-0"
                       style={{ width: 'min(86vw, 360px)', scrollSnapAlign: 'start' }}
                     >
-                      {m.image ? (
+                      {member.image ? (
                         <img
-                          src={m.image}
-                          alt={m.name}
+                          src={getImageUrl(member.image)}
+                          alt={member.name}
                           className="w-16 h-16 rounded-full mx-auto mb-4 object-cover"
-                          style={{ border: `2px solid ${m.color}` }}
+                          style={{ border: `2px solid ${member.color}` }}
                         />
                       ) : (
-                        <div className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center font-display font-bold text-xl"
-                          style={{ background: m.color + '18', color: m.color, border: `2px solid ${m.color}30` }}>
-                          {m.initials}
+                        <div
+                          className="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center font-display font-bold text-xl"
+                          style={{ background: `${member.color}18`, color: member.color, border: `2px solid ${member.color}30` }}
+                        >
+                          {member.initials}
                         </div>
                       )}
-                      <h3 className="font-semibold mb-1" style={{ color: '#0f172a' }}>{m.name}</h3>
-                      <p className="text-xs leading-relaxed" style={{ color: '#64748b' }}>{m.role}</p>
+                      <h3 className="font-semibold mb-1" style={{ color: '#0f172a' }}>{member.name}</h3>
+                      <p className="text-xs leading-relaxed" style={{ color: '#64748b' }}>{member.role}</p>
                     </div>
                   ))}
                 </div>
