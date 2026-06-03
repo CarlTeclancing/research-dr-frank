@@ -4,14 +4,25 @@ const getPageByName = async (req, res) => {
   try {
     const [rows] = await pool.query('SELECT * FROM pages WHERE name = ?', [req.params.name]);
     if (rows.length === 0) {
-      return res.status(404).json({ success: false, message: 'Page not found.' });
+      return res.json({
+        success: true,
+        page: {
+          name: req.params.name,
+          title: null,
+          content: {},
+          meta_description: null,
+          updated_at: null,
+        },
+      });
     }
     const page = rows[0];
     // Try to parse JSON content
-    try {
-      page.content = JSON.parse(page.content);
-    } catch (e) {
-      // content stays as string if not valid JSON
+    if (typeof page.content === 'string') {
+      try {
+        page.content = JSON.parse(page.content);
+      } catch (e) {
+        // content stays as string if not valid JSON
+      }
     }
     res.json({ success: true, page });
   } catch (err) {

@@ -67,6 +67,7 @@ export default function ResearcherManagementPage() {
   const [formData, setFormData] = useState(emptyResearcherForm);
 
   const [uploading, setUploading] = useState(false);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   useEffect(() => {
     fetchResearchers();
@@ -107,14 +108,39 @@ export default function ResearcherManagementPage() {
     }));
   };
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setFormData(prev => ({ ...prev, image: reader.result }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+
+    if (!['image/jpeg', 'image/png', 'image/gif', 'image/webp'].includes(file.type)) {
+      setError('Only JPG, PNG, GIF, and WEBP images are allowed');
+      e.target.value = '';
+      return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+      setError('Image size must be less than 10MB');
+      e.target.value = '';
+      return;
+    }
+
+    setUploadingImage(true);
+    setError('');
+
+    const uploadData = new FormData();
+    uploadData.append('image', file);
+
+    try {
+      const response = await api.post('/upload', uploadData, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      });
+      setFormData(prev => ({ ...prev, image: response.data.url }));
+      setSuccess('Profile image uploaded successfully');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Failed to upload profile image');
+    } finally {
+      setUploadingImage(false);
+      e.target.value = '';
     }
   };
 
@@ -301,13 +327,17 @@ export default function ResearcherManagementPage() {
 
             <div>
               <label className="block text-sm font-semibold mb-2">Profile Image</label>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-                className="w-full px-3 py-2 border rounded-lg"
-                style={{ borderColor: '#e2e8f0' }}
-              />
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    disabled={uploadingImage}
+                    className="w-full px-3 py-2 border rounded-lg"
+                    style={{ borderColor: '#e2e8f0' }}
+                  />
+              {uploadingImage && (
+                <p className="mt-2 text-sm" style={{ color: '#64748b' }}>Uploading profile image...</p>
+              )}
               {formData.image && <img src={getImageUrl(formData.image)} alt="Preview" className="mt-3 w-24 h-24 rounded-full object-cover border-4 border-white shadow" style={{ boxShadow: '0 0 0 1px #dcfce7' }} />}
             </div>
 
@@ -316,10 +346,10 @@ export default function ResearcherManagementPage() {
               <div className="space-y-3">
                 <div>
                   <label className="text-xs" style={{ color: '#94a3b8' }}>Upload Document (PDF, DOC, DOCX, TXT - Max 10MB)</label>
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx,.txt"
-                    onChange={handleCVUpload}
+                <input
+                  type="file"
+                  accept=".pdf,.doc,.docx,.txt"
+                  onChange={handleCVUpload}
                     disabled={uploading}
                     className="w-full px-3 py-2 border rounded-lg"
                     style={{ borderColor: '#e2e8f0' }}
@@ -405,8 +435,9 @@ export default function ResearcherManagementPage() {
             <div className="flex gap-2 pt-2">
               <button
                 type="submit"
+                disabled={uploading || uploadingImage}
                 className="flex-1 px-4 py-2 rounded-lg text-white font-semibold"
-                style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)' }}
+                style={{ background: 'linear-gradient(135deg, #2b9348, #2b9348)', opacity: uploading || uploadingImage ? 0.7 : 1 }}
               >
                 {editingId ? 'Update Researcher' : 'Add Researcher'}
               </button>
