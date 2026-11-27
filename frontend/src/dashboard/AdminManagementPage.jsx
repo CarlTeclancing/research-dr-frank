@@ -13,6 +13,7 @@ const ROLE_DEFAULTS = {
     manage_researchers: true,
     manage_messages: true,
     manage_posts: true,
+    manage_activities: true,
     delete_posts: true,
     upload_files: true,
   },
@@ -23,6 +24,7 @@ const ROLE_DEFAULTS = {
     manage_researchers: true,
     manage_messages: true,
     manage_posts: true,
+    manage_activities: true,
     delete_posts: true,
     upload_files: true,
   },
@@ -33,6 +35,7 @@ const ROLE_DEFAULTS = {
     manage_researchers: false,
     manage_messages: false,
     manage_posts: true,
+    manage_activities: false,
     delete_posts: false,
     upload_files: true,
   },
@@ -47,6 +50,7 @@ const PERMISSION_FIELDS = [
   ['manage_researchers', 'Manage researchers'],
   ['manage_messages', 'Manage messages'],
   ['manage_pages', 'Manage pages'],
+  ['manage_activities', 'Manage Activities'],
 ];
 
 const createEmptyForm = () => ({

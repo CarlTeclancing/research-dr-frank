@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useToast } from '../hooks/useToast';
 import ToastContainer from '../components/Toast';
 import DashboardLayout from './DashboardLayout';
@@ -30,21 +30,21 @@ export default function TeamManagementPage() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const [formData, setFormData] = useState(emptyForm);
 
-  useEffect(() => {
-    fetchTeam();
-  }, []);
+const fetchTeam = useCallback(async () => {
+  setLoading(true);
+  try {
+    const response = await api.get('/team');
+    setTeam(response.data.team || []);
+  } catch {
+    error('Failed to load team members');
+  } finally {
+    setLoading(false);
+  }
+}, [error]);
 
-  const fetchTeam = async () => {
-    setLoading(true);
-    try {
-      const response = await api.get('/team');
-      setTeam(response.data.team || []);
-    } catch {
-      error('Failed to load team members');
-    } finally {
-      setLoading(false);
-    }
-  };
+useEffect(() => {
+  fetchTeam();
+}, [fetchTeam]);
 
   const handleImageUpload = async (e) => {
     const file = e.target.files?.[0];

@@ -5,13 +5,62 @@ import logoImg from '../assets/logo.PNG';
 
 const NAV = [
   { label: 'Overview', to: '/dashboard', exact: true, icon: 'home' },
-  { label: 'All Posts', to: '/dashboard/posts', exact: true, icon: 'posts', permission: 'manage_posts' },
-  { label: 'New Post', to: '/dashboard/posts/new', exact: true, icon: '+', permission: 'manage_posts' },
-  { label: 'Staff', to: '/dashboard/admins', exact: true, icon: 'admins', permission: 'manage_staff' },
-  { label: 'Pages', to: '/dashboard/pages', exact: true, icon: 'pages', permission: 'manage_pages' },
-  { label: 'Team', to: '/dashboard/team', exact: true, icon: 'team', permission: 'manage_team' },
-  { label: 'Researchers', to: '/dashboard/researchers', exact: true, icon: 'researchers', permission: 'manage_researchers' },
-  { label: 'Messages', to: '/dashboard/messages', exact: true, icon: 'messages', permission: 'manage_messages' },
+  {
+    label: 'All Posts',
+    to: '/dashboard/posts',
+    exact: true,
+    icon: 'posts',
+    permission: 'manage_posts',
+  },
+  {
+    label: 'New Post',
+    to: '/dashboard/posts/new',
+    exact: true,
+    icon: '+',
+    permission: 'manage_posts',
+  },
+  {
+    label: 'Staff',
+    to: '/dashboard/admins',
+    exact: true,
+    icon: 'admins',
+    permission: 'manage_staff',
+  },
+  {
+    label: 'Pages',
+    to: '/dashboard/pages',
+    exact: true,
+    icon: 'pages',
+    permission: 'manage_pages',
+  },
+  {
+    label: 'Team',
+    to: '/dashboard/team',
+    exact: true,
+    icon: 'team',
+    permission: 'manage_team',
+  },
+  {
+    label: 'Researchers',
+    to: '/dashboard/researchers',
+    exact: true,
+    icon: 'researchers',
+    permission: 'manage_researchers',
+  },
+  {
+    label: 'Event & Activities',
+    to: '/dashboard/activities',
+    exact: false,
+    icon: 'activities',
+    permission: 'manage_activities',
+  },
+  {
+    label: 'Messages',
+    to: '/dashboard/messages',
+    exact: true,
+    icon: 'messages',
+    permission: 'manage_messages',
+  },
 ];
 
 const SidebarIcon = ({ type }) => {
@@ -70,6 +119,13 @@ const SidebarIcon = ({ type }) => {
         <path d="M12 17v4" />
         <path d="M7 4h10" />
         <path d="M9 4v5.5a3 3 0 0 1-.58 1.78L5 16.5A1 1 0 0 0 5.84 18h12.32A1 1 0 0 0 19 16.5l-3.42-5.22A3 3 0 0 1 15 9.5V4" />
+      </svg>
+    ),
+    activities: (
+      <svg {...commonProps} aria-hidden="true">
+        <rect x="3" y="4" width="18" height="17" rx="2" />
+        <path d="M16 2v4M8 2v4M3 10h18" />
+        <path d="m9 15 2 2 4-4" />
       </svg>
     ),
     messages: (

@@ -33,7 +33,8 @@ async function ensureAuthRoles() {
   const migrationSteps = [
     {
       label: 'enforce supported user role enum',
-      query: "ALTER TABLE users MODIFY COLUMN role ENUM('super_admin', 'admin', 'editor') DEFAULT 'editor'",
+      query:
+        "ALTER TABLE users MODIFY COLUMN role ENUM('super_admin', 'admin', 'editor') DEFAULT 'editor'",
     },
     {
       label: 'promote first staff user to super admin when none exists',
@@ -122,6 +123,18 @@ async function ensureAuthRoles() {
           ) first_super_admin
         )
       `,
+    },
+    {
+      label: 'add activities permission to super admins',
+      query: `
+    UPDATE users
+    SET permissions = JSON_SET(
+      COALESCE(permissions, JSON_OBJECT()),
+      '$.manage_activities',
+      TRUE
+    )
+    WHERE role = 'super_admin'
+  `,
     },
   ];
 

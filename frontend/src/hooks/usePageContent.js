@@ -22,8 +22,8 @@ export default function usePageContent(pageName) {
   useEffect(() => {
     let active = true;
 
-    setLoading(true);
-    api.get(`/pages/${pageName}`)
+    api
+      .get(`/pages/${pageName}`)
       .then((response) => {
         if (!active) return;
         setPage(normalizePage(pageName, response.data.page));

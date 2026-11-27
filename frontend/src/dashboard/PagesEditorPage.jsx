@@ -7,104 +7,498 @@ import { deepMerge, getDefaultPage } from '../content/pageDefaults';
 
 const PAGE_DEFS = [
   {
-    name: 'home', label: 'Homepage', color: '#2b9348', bg: '#dcfce7', icon: 'H',
-    description: 'Edit the homepage hero, homepage cards, calls to action, and homepage section copy.',
+    name: 'home',
+    label: 'Homepage',
+    color: '#2b9348',
+    bg: '#dcfce7',
+    icon: 'H',
+    description:
+      'Edit the homepage hero, homepage cards, calls to action, and homepage section copy.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.subtitle', label: 'Hero Subtitle', type: 'input', path: ['hero', 'subtitle'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'hero.primary_cta_label', label: 'Primary CTA Label', type: 'input', path: ['hero', 'primary_cta_label'] },
-      { key: 'hero.primary_cta_link', label: 'Primary CTA Link', type: 'input', path: ['hero', 'primary_cta_link'] },
-      { key: 'hero.secondary_cta_label', label: 'Secondary CTA Label', type: 'input', path: ['hero', 'secondary_cta_label'] },
-      { key: 'hero.secondary_cta_link', label: 'Secondary CTA Link', type: 'input', path: ['hero', 'secondary_cta_link'] },
-      { key: 'domains_section.title', label: 'Domains Section Title', type: 'input', path: ['domains_section', 'title'] },
-      { key: 'domains_section.description', label: 'Domains Section Description', type: 'textarea', path: ['domains_section', 'description'] },
-      { key: 'services_section.title', label: 'Services Section Title', type: 'input', path: ['services_section', 'title'] },
-      { key: 'services_section.description', label: 'Services Section Description', type: 'textarea', path: ['services_section', 'description'] },
-      { key: 'services_section.cta_label', label: 'Services CTA Label', type: 'input', path: ['services_section', 'cta_label'] },
-      { key: 'services_section.cta_link', label: 'Services CTA Link', type: 'input', path: ['services_section', 'cta_link'] },
-      { key: 'news_section.title', label: 'News Section Title', type: 'input', path: ['news_section', 'title'] },
-      { key: 'news_section.description', label: 'News Section Description', type: 'textarea', path: ['news_section', 'description'] },
-      { key: 'news_section.cta_label', label: 'News CTA Label', type: 'input', path: ['news_section', 'cta_label'] },
-      { key: 'news_section.cta_link', label: 'News CTA Link', type: 'input', path: ['news_section', 'cta_link'] },
-      { key: 'cta.title', label: 'Bottom CTA Title', type: 'input', path: ['cta', 'title'] },
-      { key: 'cta.description', label: 'Bottom CTA Description', type: 'textarea', path: ['cta', 'description'] },
-      { key: 'cta.primary_label', label: 'Bottom Primary CTA Label', type: 'input', path: ['cta', 'primary_label'] },
-      { key: 'cta.primary_link', label: 'Bottom Primary CTA Link', type: 'input', path: ['cta', 'primary_link'] },
-      { key: 'cta.secondary_label', label: 'Bottom Secondary CTA Label', type: 'input', path: ['cta', 'secondary_label'] },
-      { key: 'cta.secondary_link', label: 'Bottom Secondary CTA Link', type: 'input', path: ['cta', 'secondary_link'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.subtitle',
+        label: 'Hero Subtitle',
+        type: 'input',
+        path: ['hero', 'subtitle'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'hero.primary_cta_label',
+        label: 'Primary CTA Label',
+        type: 'input',
+        path: ['hero', 'primary_cta_label'],
+      },
+      {
+        key: 'hero.primary_cta_link',
+        label: 'Primary CTA Link',
+        type: 'input',
+        path: ['hero', 'primary_cta_link'],
+      },
+      {
+        key: 'hero.secondary_cta_label',
+        label: 'Secondary CTA Label',
+        type: 'input',
+        path: ['hero', 'secondary_cta_label'],
+      },
+      {
+        key: 'hero.secondary_cta_link',
+        label: 'Secondary CTA Link',
+        type: 'input',
+        path: ['hero', 'secondary_cta_link'],
+      },
+      {
+        key: 'domains_section.title',
+        label: 'Domains Section Title',
+        type: 'input',
+        path: ['domains_section', 'title'],
+      },
+      {
+        key: 'domains_section.description',
+        label: 'Domains Section Description',
+        type: 'textarea',
+        path: ['domains_section', 'description'],
+      },
+      {
+        key: 'services_section.title',
+        label: 'Services Section Title',
+        type: 'input',
+        path: ['services_section', 'title'],
+      },
+      {
+        key: 'services_section.description',
+        label: 'Services Section Description',
+        type: 'textarea',
+        path: ['services_section', 'description'],
+      },
+      {
+        key: 'services_section.cta_label',
+        label: 'Services CTA Label',
+        type: 'input',
+        path: ['services_section', 'cta_label'],
+      },
+      {
+        key: 'services_section.cta_link',
+        label: 'Services CTA Link',
+        type: 'input',
+        path: ['services_section', 'cta_link'],
+      },
+      {
+        key: 'news_section.title',
+        label: 'News Section Title',
+        type: 'input',
+        path: ['news_section', 'title'],
+      },
+      {
+        key: 'news_section.description',
+        label: 'News Section Description',
+        type: 'textarea',
+        path: ['news_section', 'description'],
+      },
+      {
+        key: 'news_section.cta_label',
+        label: 'News CTA Label',
+        type: 'input',
+        path: ['news_section', 'cta_label'],
+      },
+      {
+        key: 'news_section.cta_link',
+        label: 'News CTA Link',
+        type: 'input',
+        path: ['news_section', 'cta_link'],
+      },
+      {
+        key: 'cta.title',
+        label: 'Bottom CTA Title',
+        type: 'input',
+        path: ['cta', 'title'],
+      },
+      {
+        key: 'cta.description',
+        label: 'Bottom CTA Description',
+        type: 'textarea',
+        path: ['cta', 'description'],
+      },
+      {
+        key: 'cta.primary_label',
+        label: 'Bottom Primary CTA Label',
+        type: 'input',
+        path: ['cta', 'primary_label'],
+      },
+      {
+        key: 'cta.primary_link',
+        label: 'Bottom Primary CTA Link',
+        type: 'input',
+        path: ['cta', 'primary_link'],
+      },
+      {
+        key: 'cta.secondary_label',
+        label: 'Bottom Secondary CTA Label',
+        type: 'input',
+        path: ['cta', 'secondary_label'],
+      },
+      {
+        key: 'cta.secondary_link',
+        label: 'Bottom Secondary CTA Link',
+        type: 'input',
+        path: ['cta', 'secondary_link'],
+      },
     ],
   },
   {
-    name: 'about', label: 'About Page', color: '#2b9348', bg: '#ddf0e8', icon: 'A',
-    description: 'Edit the hero, mission, vision, core values, and leadership section labels.',
+    name: 'about',
+    label: 'About Page',
+    color: '#2b9348',
+    bg: '#ddf0e8',
+    icon: 'A',
+    description:
+      'Edit the hero, mission, vision, core values, and leadership section labels.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'vision', label: 'Vision Statement', type: 'textarea', path: ['vision'] },
-      { key: 'mission', label: 'Mission Statement', type: 'textarea', path: ['mission'] },
-      { key: 'values_section_title', label: 'Values Section Title', type: 'input', path: ['values_section_title'] },
-      { key: 'leadership_title', label: 'Leadership Section Title', type: 'input', path: ['leadership_title'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'vision',
+        label: 'Vision Statement',
+        type: 'textarea',
+        path: ['vision'],
+      },
+      {
+        key: 'mission',
+        label: 'Mission Statement',
+        type: 'textarea',
+        path: ['mission'],
+      },
+      {
+        key: 'values_section_title',
+        label: 'Values Section Title',
+        type: 'input',
+        path: ['values_section_title'],
+      },
+      {
+        key: 'leadership_title',
+        label: 'Leadership Section Title',
+        type: 'input',
+        path: ['leadership_title'],
+      },
     ],
   },
   {
-    name: 'research', label: 'Research Page', color: '#2b9348', bg: '#e7f6ec', icon: 'R',
-    description: 'Edit research page headings and manage research domains with plain text forms.',
+    name: 'research',
+    label: 'Research Page',
+    color: '#2b9348',
+    bg: '#e7f6ec',
+    icon: 'R',
+    description:
+      'Edit research page headings and manage research domains with plain text forms.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'latest_research_title', label: 'Latest Research Title', type: 'input', path: ['latest_research_title'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'latest_research_title',
+        label: 'Latest Research Title',
+        type: 'input',
+        path: ['latest_research_title'],
+      },
     ],
   },
   {
-    name: 'services', label: 'Services Page', color: '#2b9348', bg: '#dcfce7', icon: 'S',
-    description: 'Edit services page hero text, services catalog, and call to action.',
+    name: 'services',
+    label: 'Services Page',
+    color: '#2b9348',
+    bg: '#dcfce7',
+    icon: 'S',
+    description:
+      'Edit services page hero text, services catalog, and call to action.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'cta.title', label: 'CTA Title', type: 'input', path: ['cta', 'title'] },
-      { key: 'cta.description', label: 'CTA Description', type: 'textarea', path: ['cta', 'description'] },
-      { key: 'cta.label', label: 'CTA Button Label', type: 'input', path: ['cta', 'label'] },
-      { key: 'cta.link', label: 'CTA Button Link', type: 'input', path: ['cta', 'link'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'cta.title',
+        label: 'CTA Title',
+        type: 'input',
+        path: ['cta', 'title'],
+      },
+      {
+        key: 'cta.description',
+        label: 'CTA Description',
+        type: 'textarea',
+        path: ['cta', 'description'],
+      },
+      {
+        key: 'cta.label',
+        label: 'CTA Button Label',
+        type: 'input',
+        path: ['cta', 'label'],
+      },
+      {
+        key: 'cta.link',
+        label: 'CTA Button Link',
+        type: 'input',
+        path: ['cta', 'link'],
+      },
     ],
   },
   {
-    name: 'contact', label: 'Contact Page', color: '#2b9348', bg: '#ddf0e8', icon: 'C',
-    description: 'Edit contact page hero, contact info cards, form text, and success message copy.',
+    name: 'contact',
+    label: 'Contact Page',
+    color: '#2b9348',
+    bg: '#ddf0e8',
+    icon: 'C',
+    description:
+      'Edit contact page hero, contact info cards, form text, and success message copy.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'info_title', label: 'Info Section Title', type: 'input', path: ['info_title'] },
-      { key: 'info_description', label: 'Info Section Description', type: 'textarea', path: ['info_description'] },
-      { key: 'highlight.title', label: 'Highlight Box Title', type: 'input', path: ['highlight', 'title'] },
-      { key: 'highlight.description', label: 'Highlight Box Description', type: 'textarea', path: ['highlight', 'description'] },
-      { key: 'form_title', label: 'Form Title', type: 'input', path: ['form_title'] },
-      { key: 'success_title', label: 'Success Title', type: 'input', path: ['success_title'] },
-      { key: 'success_message', label: 'Success Message', type: 'textarea', path: ['success_message'] },
-      { key: 'resend_label', label: 'Send Another Label', type: 'input', path: ['resend_label'] },
-      { key: 'submit_label', label: 'Submit Button Label', type: 'input', path: ['submit_label'] },
-      { key: 'submitting_label', label: 'Submitting Label', type: 'input', path: ['submitting_label'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'info_title',
+        label: 'Info Section Title',
+        type: 'input',
+        path: ['info_title'],
+      },
+      {
+        key: 'info_description',
+        label: 'Info Section Description',
+        type: 'textarea',
+        path: ['info_description'],
+      },
+      {
+        key: 'highlight.title',
+        label: 'Highlight Box Title',
+        type: 'input',
+        path: ['highlight', 'title'],
+      },
+      {
+        key: 'highlight.description',
+        label: 'Highlight Box Description',
+        type: 'textarea',
+        path: ['highlight', 'description'],
+      },
+      {
+        key: 'form_title',
+        label: 'Form Title',
+        type: 'input',
+        path: ['form_title'],
+      },
+      {
+        key: 'success_title',
+        label: 'Success Title',
+        type: 'input',
+        path: ['success_title'],
+      },
+      {
+        key: 'success_message',
+        label: 'Success Message',
+        type: 'textarea',
+        path: ['success_message'],
+      },
+      {
+        key: 'resend_label',
+        label: 'Send Another Label',
+        type: 'input',
+        path: ['resend_label'],
+      },
+      {
+        key: 'submit_label',
+        label: 'Submit Button Label',
+        type: 'input',
+        path: ['submit_label'],
+      },
+      {
+        key: 'submitting_label',
+        label: 'Submitting Label',
+        type: 'input',
+        path: ['submitting_label'],
+      },
     ],
   },
   {
-    name: 'researchers', label: 'Researchers Page', color: '#2b9348', bg: '#dcfce7', icon: 'U',
+    name: 'researchers',
+    label: 'Researchers Page',
+    color: '#2b9348',
+    bg: '#dcfce7',
+    icon: 'U',
     description: 'Edit the public researchers page hero text and helper copy.',
     fields: [
-      { key: 'hero.title', label: 'Hero Title', type: 'input', path: ['hero', 'title'] },
-      { key: 'hero.description', label: 'Hero Description', type: 'textarea', path: ['hero', 'description'] },
-      { key: 'empty_state', label: 'Empty State Text', type: 'input', path: ['empty_state'] },
-      { key: 'error_state', label: 'Error State Text', type: 'input', path: ['error_state'] },
-      { key: 'profile_cta', label: 'Profile CTA Label', type: 'input', path: ['profile_cta'] },
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'empty_state',
+        label: 'Empty State Text',
+        type: 'input',
+        path: ['empty_state'],
+      },
+      {
+        key: 'error_state',
+        label: 'Error State Text',
+        type: 'input',
+        path: ['error_state'],
+      },
+      {
+        key: 'profile_cta',
+        label: 'Profile CTA Label',
+        type: 'input',
+        path: ['profile_cta'],
+      },
     ],
   },
   {
-    name: 'site', label: 'Site Settings', color: '#2b9348', bg: '#e7f6ec', icon: 'G',
-    description: 'Edit shared site settings such as navigation labels, footer copy, and footer domain names.',
+    name: 'site',
+    label: 'Site Settings',
+    color: '#2b9348',
+    bg: '#e7f6ec',
+    icon: 'G',
+    description:
+      'Edit shared site settings such as navigation labels, footer copy, and footer domain names.',
     fields: [
-      { key: 'contact_button_label', label: 'Navbar Contact Button', type: 'input', path: ['contact_button_label'] },
-      { key: 'footer.description', label: 'Footer Description', type: 'textarea', path: ['footer', 'description'] },
-      { key: 'footer.signature', label: 'Footer Signature', type: 'input', path: ['footer', 'signature'] },
-      { key: 'footer.copyright_label', label: 'Footer Copyright Label', type: 'input', path: ['footer', 'copyright_label'] },
+      {
+        key: 'contact_button_label',
+        label: 'Navbar Contact Button',
+        type: 'input',
+        path: ['contact_button_label'],
+      },
+      {
+        key: 'footer.description',
+        label: 'Footer Description',
+        type: 'textarea',
+        path: ['footer', 'description'],
+      },
+      {
+        key: 'footer.signature',
+        label: 'Footer Signature',
+        type: 'input',
+        path: ['footer', 'signature'],
+      },
+      {
+        key: 'footer.copyright_label',
+        label: 'Footer Copyright Label',
+        type: 'input',
+        path: ['footer', 'copyright_label'],
+      },
+    ],
+  },
+  {
+    name: 'activities',
+    label: 'Activities Page',
+    color: '#2b9348',
+    bg: '#dcfce7',
+    icon: 'E',
+    description:
+      'Edit the Activities page hero, upcoming events introduction, and activity gallery content.',
+    fields: [
+      {
+        key: 'hero.title',
+        label: 'Hero Title',
+        type: 'input',
+        path: ['hero', 'title'],
+      },
+      {
+        key: 'hero.description',
+        label: 'Hero Description',
+        type: 'textarea',
+        path: ['hero', 'description'],
+      },
+      {
+        key: 'hero.banner_image',
+        label: 'Hero Banner Image URL',
+        type: 'input',
+        path: ['hero', 'banner_image'],
+      },
+      {
+        key: 'upcoming_section.title',
+        label: 'Upcoming Events Title',
+        type: 'input',
+        path: ['upcoming_section', 'title'],
+      },
+      {
+        key: 'upcoming_section.description',
+        label: 'Upcoming Events Description',
+        type: 'textarea',
+        path: ['upcoming_section', 'description'],
+      },
+      {
+        key: 'gallery_section.title',
+        label: 'Gallery Title',
+        type: 'input',
+        path: ['gallery_section', 'title'],
+      },
+      {
+        key: 'gallery_section.description',
+        label: 'Gallery Description',
+        type: 'textarea',
+        path: ['gallery_section', 'description'],
+      },
+      {
+        key: 'gallery_section.empty_state',
+        label: 'Gallery Empty State Message',
+        type: 'textarea',
+        path: ['gallery_section', 'empty_state'],
+      },
+      {
+        key: 'gallery_section.cta_label',
+        label: 'Event Button Label',
+        type: 'input',
+        path: ['gallery_section', 'cta_label'],
+      },
     ],
   },
 ];
@@ -698,24 +1092,56 @@ function PageEditor({ pageDef }) {
           <div className="space-y-4">
             <div>
               <label className="label-light">Page Title</label>
-              <input className="input-light" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Page title..." />
+              <input
+                className="input-light"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Page title..."
+              />
             </div>
             <div>
               <label className="label-light">Meta Description</label>
-              <input className="input-light" value={metaDesc} onChange={(e) => setMetaDesc(e.target.value)} placeholder="Short description for search engines..." />
+              <input
+                className="input-light"
+                value={metaDesc}
+                onChange={(e) => setMetaDesc(e.target.value)}
+                placeholder="Short description for search engines..."
+              />
             </div>
           </div>
         </SectionCard>
 
-        <SectionCard title="Page Content" description="These are the main text fields for this page.">
+        <SectionCard
+          title="Page Content"
+          description="These are the main text fields for this page."
+        >
           <div className="space-y-4">
             {pageDef.fields.map((field) => (
               <div key={field.key}>
                 <label className="label-light">{field.label}</label>
                 {field.type === 'textarea' ? (
-                  <textarea className="textarea-light" rows={4} value={content ? getNestedValue(content, field.path) : ''} onChange={(e) => setContent((prev) => setNestedValue(prev, field.path, e.target.value))} placeholder={`Enter ${field.label.toLowerCase()}...`} />
+                  <textarea
+                    className="textarea-light"
+                    rows={4}
+                    value={content ? getNestedValue(content, field.path) : ''}
+                    onChange={(e) =>
+                      setContent((prev) =>
+                        setNestedValue(prev, field.path, e.target.value),
+                      )
+                    }
+                    placeholder={`Enter ${field.label.toLowerCase()}...`}
+                  />
                 ) : (
-                  <input className="input-light" value={content ? getNestedValue(content, field.path) : ''} onChange={(e) => setContent((prev) => setNestedValue(prev, field.path, e.target.value))} placeholder={`Enter ${field.label.toLowerCase()}...`} />
+                  <input
+                    className="input-light"
+                    value={content ? getNestedValue(content, field.path) : ''}
+                    onChange={(e) =>
+                      setContent((prev) =>
+                        setNestedValue(prev, field.path, e.target.value),
+                      )
+                    }
+                    placeholder={`Enter ${field.label.toLowerCase()}...`}
+                  />
                 )}
               </div>
             ))}
@@ -754,7 +1180,10 @@ function PageEditor({ pageDef }) {
           <div className="flex items-center justify-between gap-3">
             <div>
               <h4 className="label-light mb-1">Advanced: Raw JSON</h4>
-              <p className="text-xs" style={{ color: '#94a3b8' }}>Optional for advanced edits. You can keep this hidden and manage content using the plain text form sections above.</p>
+              <p className="text-xs" style={{ color: '#94a3b8' }}>
+                Optional for advanced edits. You can keep this hidden and manage
+                content using the plain text form sections above.
+              </p>
             </div>
             <ActionButton onClick={() => setShowRawJson((prev) => !prev)}>
               {showRawJson ? 'Hide JSON' : 'Show JSON'}
@@ -768,13 +1197,24 @@ function PageEditor({ pageDef }) {
                 rows={12}
                 style={{ fontFamily: 'JetBrains Mono', fontSize: '0.8rem' }}
                 value={JSON.stringify(content, null, 2)}
-                onChange={(e) => { try { setContent(JSON.parse(e.target.value)); } catch {} }}
+                onChange={(e) => {
+                  try {
+                    setContent(JSON.parse(e.target.value));
+                  } catch {
+                    // Keep the current content until valid JSON is entered.
+                  }
+                }}
               />
             </div>
           )}
         </div>
 
-        <button onClick={handleSave} disabled={saving} className="btn-primary" style={{ opacity: saving ? 0.7 : 1 }}>
+        <button
+          onClick={handleSave}
+          disabled={saving}
+          className="btn-primary"
+          style={{ opacity: saving ? 0.7 : 1 }}
+        >
           {saving ? 'Saving...' : `Save ${pageDef.label}`}
         </button>
       </div>

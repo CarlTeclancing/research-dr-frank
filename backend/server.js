@@ -13,6 +13,7 @@ const cvUploadRoutes = require('./routes/cvUpload');
 const researchersRoutes = require('./routes/researchers');
 const teamRoutes = require('./routes/team');
 const contactRoutes = require('./routes/contact');
+const activitiesRoutes = require('./routes/activities');
 
 const PORT = process.env.PORT || 5000;
 const uploadsDir = path.resolve(__dirname, process.env.UPLOAD_PATH || 'uploads');
@@ -60,6 +61,7 @@ function createApp() {
   mountApiRoute(app, '/researchers', researchersRoutes);
   mountApiRoute(app, '/team', teamRoutes);
   mountApiRoute(app, '/contact', contactRoutes);
+  mountApiRoute(app, '/activities', activitiesRoutes);
 
   const healthHandler = (req, res) => {
     res.json({ success: true, message: 'CoReCe API is running.', timestamp: new Date().toISOString() });
