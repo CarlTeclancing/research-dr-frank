@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { normalizeBrand } from './brand';
 
 const API_BASE = import.meta.env.VITE_API_URL || '/api';
 const UPLOADS_BASE = import.meta.env.VITE_API_URL
@@ -20,7 +21,10 @@ api.interceptors.request.use((config) => {
 
 // Handle 401 globally
 api.interceptors.response.use(
-  (res) => res,
+  (res) => {
+    res.data = normalizeBrand(res.data);
+    return res;
+  },
   (err) => {
     if (err.response?.status === 401) {
       localStorage.removeItem('corece_token');

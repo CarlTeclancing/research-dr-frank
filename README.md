@@ -1,4 +1,4 @@
-# CoReCe — Continuum Research Center
+# CoReCe — Continua Research Center
 ### Full-Stack CMS Platform
 
 A production-ready scientific research platform with a public website and private admin dashboard.
@@ -303,4 +303,4 @@ For production on Vercel, move uploads to persistent object storage such as Verc
 
 ## License
 
-© 2024 Continuum Research Center (CoReCe). All rights reserved.
+© 2024 Continua Research Center (CoReCe). All rights reserved.

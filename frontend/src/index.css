@@ -31,6 +31,55 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 
+.public-site main { min-width: 0; }
+.public-site :focus-visible { outline: 3px solid #2b9348; outline-offset: 4px; }
+.photo-showcase { max-width: 1280px; margin: auto; padding: 5rem 1.5rem; }
+.photo-showcase__heading { max-width: 720px; margin-bottom: 2rem; }
+.photo-showcase__eyebrow { color: #23753d; text-transform: uppercase; letter-spacing: .2em; font-size: .75rem; font-weight: 700; margin-bottom: .75rem; }
+.photo-showcase h2 { font-family: 'Poppins', sans-serif; font-size: clamp(1.7rem, 3.5vw, 2.8rem); font-weight: 700; line-height: 1.2; letter-spacing: -.035em; color: #123b2b; }
+.photo-showcase__heading > p:last-child:not(:first-child) { color: #475569; line-height: 1.8; margin-top: 1rem; }
+.photo-carousel { border: 1px solid #d8eadc; border-radius: 24px; overflow: hidden; background: #f0f6f2; box-shadow: 0 18px 55px #17653412; }
+.photo-carousel__stage { position: relative; aspect-ratio: 4 / 3; max-height: 680px; background: #102c23; touch-action: pan-y; }
+.photo-carousel__stage--portrait { aspect-ratio: 16 / 10; }
+.photo-carousel__slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility .6s; }
+.photo-carousel__slide.is-active { opacity: 1; visibility: visible; }
+.photo-carousel__slide img { width: 100%; height: 100%; object-fit: contain; }
+.photo-carousel__toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.2rem 1.5rem; }
+.photo-carousel__toolbar > p { display: flex; gap: 1rem; align-items: center; font-size: .85rem; color: #475569; min-width: 0; }
+.photo-carousel__count { white-space: nowrap; font-variant-numeric: tabular-nums; color: #176534; font-weight: 700; }
+.photo-carousel__controls { display: flex; gap: .5rem; flex-shrink: 0; }
+.photo-carousel__controls button { min-width: 44px; min-height: 44px; padding: .5rem .75rem; border: 1px solid #b7d4c0; border-radius: 999px; background: white; color: #176534; font-size: .85rem; transition: background .2s, transform .2s; }
+.photo-carousel__controls button:hover { background: #dcfce7; transform: translateY(-2px); }
+.photo-carousel__thumbnails { display: flex; gap: .75rem; overflow-x: auto; padding: 0 1.5rem 1.5rem; scrollbar-width: thin; }
+.photo-carousel__thumbnails button { flex: 0 0 80px; border-radius: 10px; padding: 3px; border: 2px solid transparent; opacity: .65; transition: opacity .2s, border-color .2s; }
+.photo-carousel__thumbnails button[aria-pressed="true"], .photo-carousel__thumbnails button:hover { border-color: #23753d; opacity: 1; }
+.photo-carousel__thumbnails img { width: 100%; height: 60px; object-fit: cover; border-radius: 6px; }
+.photo-showcase--compact { min-width: 0; width: 100%; padding: 0; }
+.photo-showcase--compact .photo-showcase__heading { margin-bottom: 1rem; }
+.photo-showcase--compact h2 { font-size: clamp(1.2rem, 2vw, 1.6rem); }
+.photo-showcase--compact .photo-showcase__eyebrow { color: #14532d; }
+.photo-showcase--compact .photo-carousel__caption { display: none; }
+
+@media (max-width: 640px) {
+  .photo-showcase { padding: 3rem 1.25rem; }
+  .photo-showcase--compact { padding: 0; }
+  .photo-carousel { border-radius: 16px; }
+  .photo-carousel__stage--portrait { aspect-ratio: 3 / 4; max-height: none; }
+  .photo-carousel__toolbar { padding: .85rem; align-items: flex-start; }
+  .photo-carousel__toolbar > p { flex-direction: column; align-items: flex-start; gap: .35rem; font-size: .75rem; }
+  .photo-carousel__thumbnails { padding: 0 .85rem 1rem; }
+  .public-site .stat-box { padding: 1rem .5rem; }
+  .public-site .stat-number { font-size: 2rem; }
+  .public-site .stat-label { font-size: .75rem; }
+  .public-site .btn-primary, .public-site .btn-outline { padding-left: 1.3rem; padding-right: 1.3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .animate-fade-in-up, .animate-fade-in { opacity: 1 !important; transform: none !important; }
+}
+
 body {
   background: #ffffff;
   color: var(--text);
@@ -395,6 +444,9 @@ h3 { font-size: 1.5rem; line-height: 1.3; }
   color: rgba(255,255,255,0.94) !important;
   text-shadow: 0 8px 22px rgba(0,0,0,0.16);
 }
+
+.hero-section .photo-showcase h2 { color: white; }
+.hero-section .photo-carousel p { color: #475569 !important; text-shadow: none; }
 
 .public-section {
   background: #ffffff;

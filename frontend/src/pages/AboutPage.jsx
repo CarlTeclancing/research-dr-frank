@@ -1,3 +1,5 @@
+import PhotoCarousel from '../components/PhotoCarousel';
+import { connectionPhotos } from '../data/seminarPhotos';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import ContentIcon from '../components/ContentIcon';
@@ -431,6 +433,8 @@ export default function AboutPage() {
           )}
         </div>
       </section>
+
+      <PhotoCarousel photos={connectionPhotos} title="A community built on connection" description="Faces and moments from our seminar, bringing people together around scientific discovery." />
 
       <style>{`
         .leadership-scroller::-webkit-scrollbar {

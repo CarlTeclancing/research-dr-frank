@@ -1,3 +1,5 @@
+import PhotoCarousel from '../components/PhotoCarousel';
+import { communityPhotos, connectionPhotos } from '../data/seminarPhotos';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -320,6 +322,8 @@ export default function ActivitiesPages() {
           </motion.p>
         </div>
       </section>
+
+      <PhotoCarousel photos={[...communityPhotos, ...connectionPhotos]} title="Seminar in pictures" description="Bridging theory, computation, and applied innovation. Explore moments with the Continua Research Center community." />
 
       {/* UPCOMING EVENTS */}
       {!loadingUpcoming && upcomingEvents.length > 0 && (

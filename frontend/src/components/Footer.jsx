@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import logoImg from '../assets/logo.PNG';
 import usePageContent from '../hooks/usePageContent';
+
+const logoImg = '/brand.svg';
 
 export default function Footer() {
   const shouldReduceMotion = useReducedMotion();
@@ -50,8 +51,8 @@ export default function Footer() {
             <div className="flex items-center mb-3">
               <motion.img
                 src={logoImg}
-                alt="CoReCe Logo"
-                className="w-56 h-20 object-cover object-center flex-shrink-0"
+                alt="Continua Research Center (CoReCe)"
+                className="w-56 h-20 object-contain object-center flex-shrink-0"
                 whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
                 transition={{ duration: 0.25 }}
               />

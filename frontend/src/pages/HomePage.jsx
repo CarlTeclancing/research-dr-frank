@@ -4,7 +4,8 @@ import { Link } from 'react-router-dom';
 import ContentIcon from '../components/ContentIcon';
 import PublicLayout from '../components/PublicLayout';
 import api, { getImageUrl } from '../utils/api';
-import heroLabImage from '../assets/im1.png';
+import PhotoCarousel from '../components/PhotoCarousel';
+import { communityPhotos, connectionPhotos } from '../data/seminarPhotos';
 import usePageContent from '../hooks/usePageContent';
 
 const getPostPreview = (post, maxLength = 170) => {
@@ -97,7 +98,7 @@ export default function HomePage() {
 
   // Common scroll animation settings
   const scrollViewport = {
-    once: false,
+    once: true,
     amount: 0.15,
   };
 
@@ -118,7 +119,7 @@ export default function HomePage() {
       <section className="hero-section home-hero relative flex items-center overflow-hidden">
         <div className="dot-bg absolute inset-0" />
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-20 pb-10 md:pt-24 md:pb-12 w-full">
+        <div className="relative z-10 max-w-7xl mx-auto px-6 pt-28 pb-10 md:pt-32 md:pb-12 w-full">
           <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             <div className="max-w-2xl">
               {hero.subtitle && (
@@ -169,61 +170,14 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="opacity-0 animate-fade-in-up delay-200">
-              <div
-                className="relative h-60 md:h-72 rounded-2xl overflow-hidden shadow-2xl border-2"
-                style={{ borderColor: 'rgba(255,255,255,0.45)' }}
-              >
-                <img
-                  src={heroLabImage}
-                  alt="CoReCe Research Laboratory"
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextElementSibling.style.display = 'flex';
-                  }}
-                />
-
-                <div
-                  className="absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(135deg, #dcfce7 0%, #ddf0e8 100%)',
-                    display: 'none',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <div className="text-center">
-                    <div
-                      className="w-20 h-20 mx-auto mb-4 flex items-center justify-center"
-                      style={{ color: '#2b9348' }}
-                    >
-                      <ContentIcon icon="science" title="Research Laboratory" />
-                    </div>
-
-                    <p
-                      className="text-xl font-semibold"
-                      style={{ color: '#14532d' }}
-                    >
-                      Research Lab Imagery
-                    </p>
-
-                    <p className="text-sm mt-2" style={{ color: '#64748b' }}>
-                      Add your lab image at: src/assets/hero-lab-image.jpg
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <PhotoCarousel compact photos={communityPhotos.slice(0, 3)} title="Science brings us together" />
           </div>
-
           {/* STATISTICS */}
-          <div className="mt-10 flex flex-wrap gap-5">
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
             {stats.map((stat, idx) => (
               <motion.div
                 key={`${stat.label}-${idx}`}
-                className="flex-1 min-w-[200px]"
+                className="min-w-0"
                 {...getScrollAnimation(idx * 0.12, 25)}
               >
                 <div className="stat-box h-full">
@@ -242,6 +196,9 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+
+      <PhotoCarousel photos={connectionPhotos} title="People behind the possibilities"
+        description="Meet our community through moments from the CoReCe seminar on theory, computation, and applied innovation." />
 
       {/* RESEARCH DOMAINS */}
       <section className="public-section py-20">

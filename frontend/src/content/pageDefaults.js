@@ -15,7 +15,7 @@ export const pageDefaults = {
     content: {
       hero: {
         title: 'The Architecture of Unbroken Reality',
-        subtitle: 'Continuum Research Center',
+        subtitle: 'Continua Research Center',
         description:
           "CoReCe is a pioneering scientific institution dedicated to exploring the fundamental nature of continuous reality. We bridge theoretical frameworks with experimental methodologies to advance humanity's understanding of the universe at every scale.",
         primary_cta_label: 'Explore Research ->',
@@ -120,7 +120,7 @@ export const pageDefaults = {
       hero: {
         title: 'Who We Are',
         description:
-          'The Continuum Research Center - where rigorous science meets bold imagination.',
+          'The Continua Research Center - where rigorous science meets bold imagination.',
       },
       vision:
         "To be the world's foremost center for continuum research, unlocking the hidden architecture of reality through rigorous scientific inquiry and transformative innovation.",
@@ -432,7 +432,7 @@ export const pageDefaults = {
       contact_button_label: 'Contact Us',
       footer: {
         description:
-          'Continuum Research Center - Advancing the frontiers of science through rigorous inquiry and innovation.',
+          'Continua Research Center - Advancing the frontiers of science through rigorous inquiry and innovation.',
         domains: [
           'Fundamental Continuum Science',
           'Continuum Engineering',
@@ -440,8 +440,8 @@ export const pageDefaults = {
           'Applied Research',
         ],
         copyright_label:
-          'Continuum Research Center (CoReCe). All rights reserved.',
-        signature: 'CONTINUUM / RESEARCH / CENTER',
+          'Continua Research Center (CoReCe). All rights reserved.',
+        signature: 'CONTINUA / RESEARCH / CENTER',
       },
     },
   },

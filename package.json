@@ -1,7 +1,7 @@
 {
   "name": "corece-platform",
   "version": "1.0.0",
-  "description": "CoReCe — Continuum Research Center full-stack platform",
+  "description": "CoReCe — Continua Research Center full-stack platform",
   "private": true,
   "dependencies": {
     "bcryptjs": "^3.0.3",

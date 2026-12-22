@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {  motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import logoImg from '../assets/logo.PNG';
 import usePageContent from '../hooks/usePageContent';
+
+const logoImg = '/brand.svg';
 
 export default function Navbar() {
   const [scrolled, setScrolled] = useState(false);
@@ -135,13 +136,13 @@ export default function Navbar() {
         {/* Logo */}
         <Link
           to="/"
-          className="flex items-center overflow-hidden w-56 h-20 sm:w-64 md:w-72"
+          className="flex items-center overflow-hidden w-48 h-20 sm:w-56 shrink-0"
           aria-label="CoReCe homepage"
         >
           <motion.img
             src={logoImg}
-            alt="CoReCe Logo"
-            className="w-full h-full object-cover"
+            alt="Continua Research Center (CoReCe)"
+            className="w-full h-full object-contain"
             style={{ objectPosition: 'center 47%' }}
             whileHover={shouldReduceMotion ? undefined : { scale: 1.03 }}
             transition={{ duration: 0.25 }}
@@ -150,7 +151,7 @@ export default function Navbar() {
 
         {/* Desktop navigation */}
         <motion.nav
-          className="hidden md:flex items-center gap-1"
+          className="hidden xl:flex items-center gap-1"
           variants={navContainerVariants}
           initial="hidden"
           animate="visible"
@@ -202,7 +203,7 @@ export default function Navbar() {
 
         {/* Desktop contact button */}
         <motion.div
-          className="hidden md:flex items-center gap-3"
+          className="hidden xl:flex items-center gap-3"
           initial={{
             opacity: shouldReduceMotion ? 1 : 0,
             x: shouldReduceMotion ? 0 : 15,
@@ -226,7 +227,7 @@ export default function Navbar() {
         {/* Mobile menu toggle */}
         <motion.button
           type="button"
-          className="md:hidden p-2 rounded-lg"
+          className="xl:hidden p-2 rounded-lg"
           style={{ background: '#e7f6ec' }}
           onClick={() => setMenuOpen(!menuOpen)}
           whileTap={shouldReduceMotion ? undefined : { scale: 0.9 }}
@@ -283,7 +284,7 @@ export default function Navbar() {
         {menuOpen && (
           <motion.div
             id="mobile-navigation"
-            className="md:hidden overflow-hidden"
+            className="xl:hidden overflow-hidden"
             variants={mobileMenuVariants}
             initial="hidden"
             animate="visible"

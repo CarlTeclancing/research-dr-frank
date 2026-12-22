@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import api from '../utils/api';
-import logoImg from '../assets/logo.PNG';
+const logoImg = '/brand.svg';
 
 export default function PasswordResetPage() {
   const { code } = useParams();
@@ -59,7 +59,7 @@ export default function PasswordResetPage() {
         <div className="text-center mb-8">
           <div className="flex items-center justify-center mb-2">
             <div className="w-40 h-20 rounded-2xl flex items-center justify-center shadow-lg p-2" style={{ background: 'white', border: '1px solid rgba(43,147,72,0.18)' }}>
-              <img src={logoImg} alt="CoReCe Logo" className="w-full h-full object-contain" />
+              <img src={logoImg} alt="Continua Research Center (CoReCe)" className="w-full h-full object-contain" />
             </div>
           </div>
           <p className="text-sm font-semibold tracking-widest" style={{ color: '#2b9348', letterSpacing: '0.2em', fontFamily: 'JetBrains Mono' }}>RESET PASSWORD</p>

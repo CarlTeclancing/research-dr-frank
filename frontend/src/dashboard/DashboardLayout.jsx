@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
-import logoImg from '../assets/logo.PNG';
+const logoImg = '/brand.svg';
 
 const NAV = [
   { label: 'Overview', to: '/dashboard', exact: true, icon: 'home' },
@@ -159,7 +159,7 @@ export default function DashboardLayout({ children }) {
 
       <aside className={`fixed top-0 left-0 h-full z-40 flex-col ${sidebarOpen ? 'flex' : 'hidden'} md:flex`} style={{ width: '240px', background: '#ffffff', borderRight: '1px solid rgba(43,147,72,0.16)', boxShadow: '8px 0 32px rgba(23,101,52,0.08)' }}>
         <div className="flex items-center px-5 h-16" style={{ borderBottom: '1px solid rgba(43,147,72,0.14)' }}>
-          <img src={logoImg} alt="CoReCe Logo" className="w-48 h-12 object-cover object-center flex-shrink-0" />
+          <img src={logoImg} alt="Continua Research Center (CoReCe)" className="w-48 h-12 object-contain object-center flex-shrink-0" />
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">

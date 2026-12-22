@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/useAuth';
 import api from '../utils/api';
-import logoImg from '../assets/logo.PNG';
+const logoImg = '/brand.svg';
 
 function AlertIcon({ color = 'currentColor' }) {
   return (
@@ -257,8 +257,8 @@ export default function LoginPage() {
             <div className="overflow-hidden w-64 h-20 sm:w-72 sm:h-24">
               <img
                 src={logoImg}
-                alt="CoReCe Logo"
-                className="w-full h-full object-cover"
+                alt="Continua Research Center (CoReCe)"
+                className="w-full h-full object-contain"
                 style={{ objectPosition: 'center 47%' }}
               />
             </div>
@@ -719,7 +719,7 @@ export default function LoginPage() {
         </div>
 
         <p className="text-center text-xs mt-6" style={{ color: '#94a3b8' }}>
-          Copyright {new Date().getFullYear()} Continuum Research Center
+          Copyright {new Date().getFullYear()} Continua Research Center
         </p>
       </div>
     </div>
