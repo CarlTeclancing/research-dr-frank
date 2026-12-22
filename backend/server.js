@@ -5,6 +5,7 @@ const fs = require('fs');
 require('dotenv').config();
 
 const { testConnection, ensureAuthRoles } = require('./config/db');
+const { createCorsOptions } = require('./config/cors');
 const authRoutes = require('./routes/auth');
 const postsRoutes = require('./routes/posts');
 const pagesRoutes = require('./routes/pages');
@@ -40,11 +41,7 @@ function createApp() {
   const app = express();
   const hasUploadsDir = ensureUploadsDir();
 
-  app.use(cors({
-    origin: process.env.FRONTEND_URL || '*',
-    methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization'],
-  }));
+  app.use(cors(createCorsOptions()));
 
   app.use(express.json({ limit: '50mb' }));
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));

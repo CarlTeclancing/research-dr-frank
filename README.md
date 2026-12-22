@@ -259,8 +259,11 @@ sudo certbot --nginx -d yourdomain.com -d www.yourdomain.com
 This repo can be deployed to Vercel from the repository root:
 
 - The React frontend is built from `frontend/`
-- The Express backend is exposed as a serverless function through `api/index.js`
-- All frontend routes are rewritten to the built SPA, and all `/api/*` requests stay on the same Vercel domain
+- `vercel.json` deploys the frontend and Express backend as separate Vercel services
+- `/api/*` requests are routed to the backend first; other requests go to the frontend
+- The frontend service rewrites client-side routes to `/index.html`, so direct links and refreshes work. Existing static files retain their normal routes.
+- Deploy from the repository root so Vercel reads the service configuration. Redeploy after changing `vercel.json`.
+- CORS allows `https://www.corece-cmr.org` and `https://corece-cmr.org`. `FRONTEND_URL` can add comma-separated origins (trailing slashes are accepted). Local Vite origins are also allowed outside production.
 
 ### Environment Variables
 
